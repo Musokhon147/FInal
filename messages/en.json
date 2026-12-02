@@ -535,7 +535,7 @@
     "skipped": "skipped",
     "errVolumeYear": "Volume {n} already exists for {year}",
     "sendingOn": "Email sending is connected.",
-    "sendingOff": "Email sending is not connected yet: the server needs RESEND_API_KEY, EMAIL_FROM and SUPABASE_SERVICE_ROLE_KEY. Until then no emails are sent.",
+    "sendingOff": "Email sending is not connected yet: the server needs SMTP_USER and SMTP_PASS (a Gmail address and an app password) or RESEND_API_KEY and EMAIL_FROM, plus SUPABASE_SERVICE_ROLE_KEY. Until then no emails are sent.",
     "recentEmails": "Recent emails",
     "noEmails": "No emails sent yet.",
     "st_sent": "Sent",

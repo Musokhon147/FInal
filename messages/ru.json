@@ -535,7 +535,7 @@
     "skipped": "пропущено",
     "errVolumeYear": "Том {n} уже существует за {year} год",
     "sendingOn": "Отправка писем подключена.",
-    "sendingOff": "Отправка писем ещё не подключена: на сервере нужны RESEND_API_KEY, EMAIL_FROM и SUPABASE_SERVICE_ROLE_KEY. До этого письма не отправляются.",
+    "sendingOff": "Отправка писем ещё не подключена: на сервере нужны SMTP_USER и SMTP_PASS (Gmail и пароль приложения) или RESEND_API_KEY и EMAIL_FROM, а также SUPABASE_SERVICE_ROLE_KEY. До этого письма не отправляются.",
     "recentEmails": "Последние письма",
     "noEmails": "Писем пока не было.",
     "st_sent": "Отправлено",

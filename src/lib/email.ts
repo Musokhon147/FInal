@@ -5,12 +5,17 @@ import { fillTemplate, resolveEmail, type EmailKey, type Lang } from "@/lib/emai
 import { isDoi } from "@/lib/identifiers";
 
 /**
- * Journal emails, sent through Resend (https://resend.com).
- * Needs on the server: RESEND_API_KEY, EMAIL_FROM ("Journal <noreply@your-domain>") and SUPABASE_SERVICE_ROLE_KEY.
+ * Journal emails, sent through either
+ *  - SMTP, e.g. a Gmail account with an app password: SMTP_USER + SMTP_PASS (SMTP_HOST defaults to smtp.gmail.com,
+ *    SMTP_PORT to 465; EMAIL_FROM optional, defaults to SMTP_USER), or
+ *  - Resend (https://resend.com): RESEND_API_KEY + EMAIL_FROM ("Journal <noreply@your-domain>").
+ * SMTP wins when both are set. Both also need SUPABASE_SERVICE_ROLE_KEY (to find recipients and log).
  * Every attempt is written to public.email_log. Failures never break the editor's action.
  */
-export const emailConfigured = () =>
-  !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM && !!createAdminClient();
+const smtpOn = () => !!process.env.SMTP_USER && !!process.env.SMTP_PASS;
+const resendOn = () => !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
+export const mailerConfigured = () => smtpOn() || resendOn();
+export const emailConfigured = () => mailerConfigured() && !!createAdminClient();
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -27,11 +32,38 @@ function toHtml(text: string, journal: string) {
 </table></td></tr></table></body></html>`;
 }
 
+/** Sends one message through SMTP (Gmail by default). One retry on connection errors; a refused login is final. */
+async function deliverSmtp(to: string, subject: string, text: string, journal: string): Promise<{ id?: string; error?: string }> {
+  const { createTransport } = await import("nodemailer");
+  const port = Number(process.env.SMTP_PORT || 465);
+  const transport = createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port,
+    secure: port === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  });
+  const from = process.env.EMAIL_FROM || { name: journal, address: process.env.SMTP_USER! };
+  let last = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 1200));
+    try {
+      const info = await transport.sendMail({ from, to, subject, text, html: toHtml(text, journal) });
+      return { id: info.messageId };
+    } catch (e) {
+      const err = e as { code?: string; responseCode?: number; message?: string };
+      last = err.message || String(e);
+      if (err.code === "EAUTH" || (err.responseCode && err.responseCode < 500 && err.responseCode >= 400)) break; // wrong password, rejected address: retrying won't help
+    }
+  }
+  return { error: last };
+}
+
 /**
- * Sends through the Resend API. One idempotency key per message, reused on retries, so a retry can never
- * create a second email. Retries only network errors, 5xx and 429 (as Resend recommends).
+ * Sends one message: SMTP when configured, otherwise the Resend API. With Resend, one idempotency key per message,
+ * reused on retries, so a retry can never create a second email; only network errors, 5xx and 429 are retried.
  */
 export async function deliver(to: string, subject: string, text: string, journal: string, idempotencyKey?: string): Promise<{ id?: string; error?: string }> {
+  if (smtpOn()) return deliverSmtp(to, subject, text, journal);
   const key = idempotencyKey ?? `msg/${crypto.randomUUID()}`;
   let last = "";
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -66,7 +98,7 @@ type Ctx = { submissionId: string; reviewId?: string; articleId?: string };
  */
 export async function sendJournalEmail(key: EmailKey, ctx: Ctx): Promise<"sent" | "failed" | "skipped"> {
   const db = createAdminClient();
-  if (!db || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return "skipped";
+  if (!db || !mailerConfigured()) return "skipped";
   try {
     const { data: s } = await db.from("submissions")
       .select("id, title, decision_note, submitter_id, journal_id, profiles!submissions_submitter_id_fkey(full_name, email, preferred_locale)")

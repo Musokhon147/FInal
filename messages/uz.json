@@ -535,7 +535,7 @@
     "skipped": "o'tkazib yuborildi",
     "errVolumeYear": "{n}-jild allaqachon {year}-yil uchun mavjud",
     "sendingOn": "Xat yuborish ulangan.",
-    "sendingOff": "Xat yuborish hali ulanmagan: serverda RESEND_API_KEY, EMAIL_FROM va SUPABASE_SERVICE_ROLE_KEY sozlanishi kerak. Ungacha xatlar yuborilmaydi.",
+    "sendingOff": "Xat yuborish hali ulanmagan: serverda SMTP_USER va SMTP_PASS (Gmail va ilova paroli) yoki RESEND_API_KEY va EMAIL_FROM, hamda SUPABASE_SERVICE_ROLE_KEY sozlanishi kerak. Ungacha xatlar yuborilmaydi.",
     "recentEmails": "Oxirgi yuborilgan xatlar",
     "noEmails": "Hali xat yuborilmagan.",
     "st_sent": "Yuborildi",

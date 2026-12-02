@@ -138,6 +138,17 @@ Admin → **Indexing, DOI & ISSN** shows what is set up and what is left.
   A daily job (`/api/cron/crossref`, needs `CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY`) reads Crossref's results.
   Without a login, the page offers the deposit XML to upload by hand.
 
+- **Emails** (submission received, reviewer invitations and reminders, decisions, published). Either way also needs
+  `SUPABASE_SERVICE_ROLE_KEY` (Secret). Admin → Emails has a "send test" button.
+
+  | Option | Variables |
+  |---|---|
+  | Gmail (works without a domain) | `SMTP_USER` = the Gmail address, `SMTP_PASS` = a Google *app password* (Secret; needs 2-Step Verification). Optional `EMAIL_FROM`, `SMTP_HOST` (default `smtp.gmail.com`), `SMTP_PORT` (default `465`) |
+  | Resend (needs your own domain) | `RESEND_API_KEY` (Secret), `EMAIL_FROM` = `"Turan Science <noreply@your-domain>"` |
+
+  SMTP wins when both are set. Sign-up confirmation emails are sent by Supabase Auth, not by the site: put the same
+  Gmail details in Supabase → Authentication → Emails → SMTP Settings (host `smtp.gmail.com`, port `465`).
+
 ## Project layout
 ```
 src/app/[locale]/            public pages (home, archives, issue, article, board, p/[slug], search)
@@ -152,7 +163,7 @@ messages/                    translations
 ```
 
 ## Next phases
-- Email notifications (Supabase Edge Function + Resend) on submission, reviewer invite, decision
+- Email notifications: done (Gmail or Resend, see above)
 - Payments: Click / Payme (publication fee) — `payments` table is ready
 - Editorial board and journal settings editors in admin (currently edit in Supabase Table Editor)
 - Rich-text editor (Tiptap) for pages instead of raw HTML
