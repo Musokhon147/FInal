@@ -1,6 +1,6 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { IS_DEMO, SUPABASE_KEY, SUPABASE_URL } from "./lib/supabase/env";
 import { DEMO_COOKIE } from "./lib/demo/engine";
@@ -23,8 +23,15 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // 1. Language routing (/uz, /ru, /en)
-  const response = intl(request);
+  // 1. Language routing (/uz, /ru, /en). New visitors start in Uzbek whatever their browser's language;
+  //    a language someone picked before (next-intl's NEXT_LOCALE cookie) is still remembered.
+  let intlRequest = request;
+  if (!request.cookies.has("NEXT_LOCALE")) {
+    const headers = new Headers(request.headers);
+    headers.set("accept-language", routing.defaultLocale);
+    intlRequest = new NextRequest(request, { headers });
+  }
+  const response = intl(intlRequest);
 
   // 2. Keep the Supabase session fresh (demo mode: just read the demo cookie)
   let user: unknown = null;

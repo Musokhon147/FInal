@@ -42,7 +42,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const td = await getTranslations("demo");
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className="light" suppressHydrationWarning>
       <head>
         {/* set the saved theme before first paint */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
