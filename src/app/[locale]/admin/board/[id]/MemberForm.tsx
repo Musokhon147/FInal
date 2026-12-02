@@ -54,7 +54,7 @@ export default function MemberForm({ member, linked }: { member: BoardMember | n
         )}
       </label>
       <I18nFields name="position" label={t("admin.role")} value={member?.position} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label><span className="label">{t("x.group")}</span>
           <select name="position_type" defaultValue={member?.position_type ?? "member"} className="input">
             {(["chief", "deputy", "member"] as const).map((g) => <option key={g} value={g}>{t(`x.g_${g}`)}</option>)}

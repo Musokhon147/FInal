@@ -46,7 +46,7 @@ export default async function EditConference({ params }: PageProps<"/[locale]/ad
             ))}
           </div>
         </fieldset>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label><span className="label">{t("x.startDate")}</span><input type="date" name="start_date" defaultValue={c?.start_date ?? ""} className="input" required /></label>
           <label><span className="label">{t("x.endDate")}</span><input type="date" name="end_date" defaultValue={c?.end_date ?? ""} className="input" /></label>
           <label><span className="label">{t("x.regDeadline")}</span><input type="date" name="registration_deadline" defaultValue={c?.registration_deadline ?? ""} className="input" /></label>

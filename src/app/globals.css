@@ -288,7 +288,9 @@ html.fx-off .skel { animation: none !important; }
 /* safety net: decorative layers never cause sideways scrolling on phones */
 body { overflow-x: clip; }
 /* long URLs and DOIs (reference lists, citations) wrap instead of widening the page on phones */
-main { overflow-wrap: anywhere; }
+main { overflow-wrap: break-word; }
+/* …except inside tables, where Chrome would then squeeze columns down to single letters; wide tables scroll instead */
+main table { overflow-wrap: normal; }
 /* horizontally scrolling menu strip: swipeable, no grey scrollbar */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -298,6 +300,7 @@ main { overflow-wrap: anywhere; }
 .pdf-btn:hover:not(:disabled) { background: rgb(var(--s200)); }
 .pdf-btn:disabled { opacity: .35; }
 .pdf-btn.px-3 { font-size: .85rem; font-weight: 600; }
+@media (max-width: 639px) { .pdf-btn { min-width: 2.5rem; height: 2.5rem; font-size: 1.25rem; } }
 .pdf-page.is-drawn .pdf-page-skel { display: none; }
 .pdf-viewer:fullscreen { border-radius: 0; background: rgb(var(--s100)); }
 
@@ -327,4 +330,21 @@ main { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   .check-envelope, .env-letter, .check-steps li { animation: none; opacity: 1; }
   .env-check { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Defaults that per-element classes may still override (layered, so Tailwind utilities win). */
+@layer base {
+  /* file pickers and loading placeholders never push past a narrow column */
+  input[type="file"], .skel { max-width: 100%; }
+}
+@layer components {
+  /* small tables (author / reviewer dashboards): one card per row on phones, with the column name before each value */
+  @media (max-width: 639px) {
+    .table-stack thead { display: none; }
+    .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+    .table-stack tr { padding: 0.85rem 0; border-bottom: 1px solid rgb(var(--s200) / 0.6); }
+    .table-stack tr:last-child { border-bottom: 0; }
+    .table-stack td { border: 0; padding: 0.2rem 0; white-space: normal; }
+    .table-stack td[data-label]::before { content: attr(data-label) ":"; margin-right: 0.5rem; font-size: 0.75rem; color: rgb(var(--s500)); }
+  }
 }

@@ -76,7 +76,7 @@ export default async function LogPage({ params, searchParams }: PageProps<"/[loc
             const link = hrefFor(r);
             const changes = Object.entries(r.changes ?? {});
             return (
-              <li key={r.id} className="grid gap-1 px-5 py-4 sm:grid-cols-[170px_1fr]">
+              <li key={r.id} className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[170px_minmax(0,1fr)]">
                 <time dateTime={r.created_at} className="text-xs tabular-nums text-slate-500 sm:pt-0.5">{fmt.format(new Date(r.created_at))}</time>
                 <div className="min-w-0 text-sm">
                   <p className="text-slate-700">

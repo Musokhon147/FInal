@@ -69,7 +69,7 @@ export default function IssueForm({ issue, conferences }: Props) {
         </select>
       </label>
 
-      <div className="grid gap-5 md:grid-cols-[1fr_180px]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_180px]">
         <div className="space-y-4">
           <label className="block">
             <span className="label">{t("pt.issuePdf")}</span>

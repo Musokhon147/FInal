@@ -73,8 +73,8 @@ export default async function BoardPage({ params }: PageProps<"/[locale]/board">
           </div>
         </section>
       ))}
-      {grp("deputy").length > 0 && <><h2 className="mt-12 text-xl">{t("x.g_deputy")}</h2><ul className="mt-5 grid gap-4 sm:grid-cols-2">{grp("deputy").map(person)}</ul></>}
-      {grp("member").length > 0 && <><h2 className="mt-12 text-xl">{t("x.g_member")}</h2><ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{grp("member").map(person)}</ul></>}
+      {grp("deputy").length > 0 && <><h2 className="mt-12 text-xl">{t("x.g_deputy")}</h2><ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">{grp("deputy").map(person)}</ul></>}
+      {grp("member").length > 0 && <><h2 className="mt-12 text-xl">{t("x.g_member")}</h2><ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{grp("member").map(person)}</ul></>}
 
       {points.length > 0 && (
         <section data-reveal className="card mt-16 grid grid-cols-[minmax(0,1fr)] gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-center">

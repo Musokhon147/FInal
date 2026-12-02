@@ -107,7 +107,7 @@ export default function Importer({ volumes }: { volumes: { number: number; year:
           <button onClick={downloadTemplate} className="btn-secondary mt-3 text-sm">{t("template")} (.csv)</button>
           <details className="mt-3 text-sm text-slate-600">
             <summary className="cursor-pointer text-slate-500">{t("columnsHelp")}</summary>
-            <ul className="mt-2 grid gap-1 font-mono text-xs sm:grid-cols-2">
+            <ul className="mt-2 grid grid-cols-1 gap-1 font-mono text-xs sm:grid-cols-2">
               {COLUMNS.map((c) => <li key={c}>{c}{(REQUIRED as readonly string[]).includes(c) ? " *" : ""}</li>)}
             </ul>
             <p className="mt-2 text-xs">authors: <code>Name | Affiliation | ORCID; Name 2 | Affiliation 2</code> · keywords: <code>a; b; c</code> · pages: <code>1-10</code> · special: <code>yes/no</code></p>

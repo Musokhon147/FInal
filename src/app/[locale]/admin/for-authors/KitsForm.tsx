@@ -41,7 +41,7 @@ export default function KitsForm({ initial }: { initial: Record<string, Kit> }) 
 
   return (
     <form onSubmit={onSubmit} className="card space-y-5">
-      <div className="grid gap-2 sm:grid-cols-3" role="tablist">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist">
         {PUB_TYPES.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`pub-type card p-3 text-left text-sm font-semibold text-slate-900 ${tab === k ? "is-on" : ""}`}>

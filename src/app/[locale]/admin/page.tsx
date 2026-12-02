@@ -48,7 +48,7 @@ export default async function AdminTodo({ params }: PageProps<"/[locale]/admin">
       </div>
       {!todo && <p className="card text-slate-600">🎉 {t("pt.allDone")}</p>}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {groups.map((g) => (
           <section key={g.key} className={`card ${g.tone === "accent" && g.items.length ? "border-brand-600/60" : g.tone === "gold" && g.items.length ? "border-accent/60" : ""}`} aria-labelledby={`todo-${g.key}`}>
             <div className="flex items-start justify-between gap-3">

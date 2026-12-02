@@ -32,7 +32,7 @@ export default async function EditPage({ params }: PageProps<"/[locale]/admin/pa
       <Link href="/admin/pages" className="text-sm text-brand-600 hover:underline">← {t("common.back")}</Link>
       <form action={save} className="card space-y-4">
         <input type="hidden" name="id" value={page?.id ?? ""} />
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label><span className="label">{t("admin.slug")}</span><input name="slug" defaultValue={page?.slug} className="input" required /></label>
           <label><span className="label">Sort</span><input name="sort_order" type="number" defaultValue={page?.sort_order ?? 0} className="input" /></label>
           <div className="flex items-end gap-4 pb-2 text-sm">

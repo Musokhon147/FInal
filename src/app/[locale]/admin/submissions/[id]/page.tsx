@@ -61,7 +61,7 @@ export default async function AdminSubmission({ params }: PageProps<"/[locale]/a
       <Link href="/admin/submissions" className="text-sm text-brand-600 hover:underline">← {t("common.back")}</Link>
       <Steps status={s.status} reviewing={reviewList.some((r) => ["invited", "accepted"].includes(r.status))} />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <div className="card">
             <div className="mb-2 flex items-center gap-3">
@@ -117,7 +117,7 @@ export default async function AdminSubmission({ params }: PageProps<"/[locale]/a
                     </div>
                     {r.recommendation && <p className="mt-2 font-medium">{t(`rec.${r.recommendation}`)}</p>}
                     {r.scores && Object.keys(r.scores).length > 0 && (
-                      <div className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                      <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
                         {SCORE_KEYS.filter((k) => r.scores[k]).map((k) => (
                           <div key={k} className="flex items-center gap-3 text-xs">
                             <span className="w-28 shrink-0 text-slate-500">{t(`x.s_${k}`)}</span>
@@ -141,7 +141,7 @@ export default async function AdminSubmission({ params }: PageProps<"/[locale]/a
             )}
 
             {!["published", "rejected", "withdrawn"].includes(s.status) && (
-              <form action={assignReviewer} className="mt-4 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_150px_80px_auto]">
+              <form action={assignReviewer} className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_150px_80px_auto]">
                 <input type="hidden" name="submission_id" value={s.id} />
                 {reviewers?.length ? (
                   <>

@@ -69,13 +69,13 @@ export default function SettingsForm({ journal }: { journal: Journal }) {
       </div>
       <I18nFields name="title" label={t("common.title")} value={journal.title} required />
       <I18nFields name="description" label={t("submit.abstract")} value={journal.description} multiline />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label><span className="label">{t("home.publisher")}</span><input name="publisher" defaultValue={journal.publisher ?? ""} className="input" /></label>
         <label><span className="label">{t("x.contactEmail")}</span><input name="contact_email" type="email" defaultValue={journal.contact_email ?? ""} className="input" /></label>
       </div>
       <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
         <legend className="px-1 text-sm font-semibold text-slate-900">{t("ix.numbersLegend")}</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label><span className="label">{t("ix.issnOnlineLabel")}</span>
             <input name="issn_online" defaultValue={journal.issn_online ?? ""} placeholder="1234-5679" inputMode="numeric" aria-invalid={fieldError === "bad-issn-online" || undefined} className="input" /></label>
           <label><span className="label">{t("ix.issnPrintLabel")}</span>
@@ -104,7 +104,7 @@ export default function SettingsForm({ journal }: { journal: Journal }) {
         <p className="text-xs text-slate-500">{t("ix.numbersHint")} <Link href="/admin/indexing" className="text-brand-700 hover:underline">{t("ix.menu")}</Link></p>
       </fieldset>
       <label className="block"><span className="label">{t("x.indexesField")}</span><input name="indexes" defaultValue={(journal.indexes ?? []).join(", ")} className="input" /></label>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label><span className="label">{t("x.cfpDeadline")}</span><input name="cfp_deadline" type="date" defaultValue={journal.cfp_deadline ?? ""} className="input" /></label>
       </div>
       <I18nFields name="cfp_text" label={t("x.cfpText")} value={journal.cfp_text} multiline />

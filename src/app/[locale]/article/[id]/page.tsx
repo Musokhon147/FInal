@@ -159,7 +159,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
       <span data-scene={`glyph:${(trExact(a.title_i18n, locale) || a.title).trim().charAt(0).toUpperCase()}`} hidden />
       <div id="readbar" className="read-progress" aria-hidden="true" />
       <ReadingRing />
-      <div className="grid gap-8 lg:grid-cols-[1fr_290px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_290px]">
         <article id="article-body" className="card p-6 sm:p-10">
           <nav className="mb-6 text-sm text-slate-500">
             <Link href="/archives" className="hover:text-slate-900">{t("nav.archives")}</Link>
@@ -171,7 +171,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
           </ViewTransition>
           {localTitle && localTitle !== a.title && <p className="mt-3 text-xl text-slate-600">{a.title}</p>}
 
-          <ul className="mt-7 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {a.authors.map((au, i) => (
               <li key={i} className="flex gap-3 text-sm">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 font-serif text-brand-700" aria-hidden="true">{au.name.charAt(0)}</span>
@@ -248,7 +248,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
       {related.length > 0 && (
         <section data-reveal className="mt-16" aria-labelledby="related-h">
           <h2 id="related-h" className="text-2xl sm:text-3xl">{t("x.related")}</h2>
-          <ul className="mt-6 grid gap-5 md:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
             {related.map((r) => (
               <li key={r.id}>
                 <Link href={`/article/${r.id}`} data-tilt="5" className="card flex h-full flex-col p-6 transition hover:border-brand-600/40">

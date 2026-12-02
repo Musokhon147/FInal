@@ -31,7 +31,7 @@ export default function ThemeToggle() {
   };
   const label = light ? t("themeDark") : t("themeLight");
   return (
-    <button onClick={toggle} className="theme-icon navlink rounded-full p-1.5" aria-label={label} title={label}>
+    <button onClick={toggle} className="theme-icon navlink rounded-full p-2.5 sm:p-2" aria-label={label} title={label}>
       {light ? (
         <svg key="moon" className="icon-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
       ) : (

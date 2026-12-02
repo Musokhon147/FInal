@@ -43,7 +43,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-[230px_1fr]">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[230px_minmax(0,1fr)]">
       <aside>
         <AdminNav groups={groups} />
       </aside>

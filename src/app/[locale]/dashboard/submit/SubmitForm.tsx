@@ -172,7 +172,7 @@ export default function SubmitForm({ journalId, userId, sections, me, conference
       <div data-panel="0" hidden={step !== 0} className="space-y-5">
         <fieldset>
           <legend className="label">{t("pt.chooseType")}</legend>
-          <div className="mt-1 grid gap-3 sm:grid-cols-3">
+          <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {PUB_TYPES.map((k) => (
               <label key={k} className={`pub-type card cursor-pointer p-4 transition ${pubType === k ? "is-on" : ""}`}>
                 <input type="radio" name="pub_type" value={k} checked={pubType === k} onChange={() => setPubType(k)} className="sr-only" />
@@ -218,7 +218,7 @@ export default function SubmitForm({ journalId, userId, sections, me, conference
 
       <div data-panel="1" hidden={step !== 1} className="space-y-3">
         {authors.map((a, i) => (
-          <div key={i} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2">
+          <div key={i} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2">
             <input className="input" placeholder={t("submit.authorName")} aria-label={t("submit.authorName")} value={a.full_name} required onChange={(e) => updateAuthor(i, { full_name: e.target.value })} />
             <input className="input" placeholder={t("submit.authorEmail")} aria-label={t("submit.authorEmail")} type="email" value={a.email} onChange={(e) => updateAuthor(i, { email: e.target.value })} />
             <input className="input" placeholder={t("submit.authorAffiliation")} aria-label={t("submit.authorAffiliation")} value={a.affiliation} onChange={(e) => updateAuthor(i, { affiliation: e.target.value })} />
@@ -250,7 +250,7 @@ export default function SubmitForm({ journalId, userId, sections, me, conference
       <div data-panel="3" hidden={step !== 3} className="space-y-5">
         <dl>
           {summary.map(([k, v]) => (
-            <div key={k} className="grid gap-1 border-b border-slate-200 py-3 sm:grid-cols-[160px_1fr]">
+            <div key={k} className="grid grid-cols-1 gap-1 border-b border-slate-200 py-3 sm:grid-cols-[160px_minmax(0,1fr)]">
               <dt className="text-sm text-slate-500">{k}</dt><dd className="text-sm text-slate-900">{v}</dd>
             </div>
           ))}

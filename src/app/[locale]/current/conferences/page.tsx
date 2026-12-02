@@ -36,14 +36,14 @@ export default async function CurrentConferences({ params }: PageProps<"/[locale
   return (
     <div>
       <h1 className="text-4xl font-light sm:text-5xl">{t("pt.currentConference")}</h1>
-      <div className="mt-10 grid gap-8 lg:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
         {latest.map(({ scope, issue }) => (
           <section key={scope} className="card p-6 sm:p-8" aria-labelledby={`cur-${scope}`}>
             <h2 id={`cur-${scope}`} className="text-sm font-semibold text-accent">{t(scope === "local" ? "pt.localShort" : "pt.internationalShort")}</h2>
             {!issue ? (
               <p className="mt-4 text-slate-500">{t("pt.noCollections")}</p>
             ) : (
-              <div className="mt-4 grid gap-6 sm:grid-cols-[160px_1fr]">
+              <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-[160px_minmax(0,1fr)]">
                 <Link href={`/issue/${issue.id}`} className="block">
                   <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} volumeLabel={tr(issue.conferences!.title, locale)}
                     topic={topicOf(issue.articles)} coverUrl={issue.cover_url} hasPdf={!!issue.pdf_path} />

@@ -35,7 +35,7 @@ export default async function EditNews({ params }: PageProps<"/[locale]/admin/ne
       <Link href="/admin/news" className="text-sm text-brand-700 hover:underline">← {t("common.back")}</Link>
       <form action={save} className="card space-y-4">
         <input type="hidden" name="id" value={item?.id ?? ""} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label><span className="label">{t("x.date")}</span><input type="date" name="date" defaultValue={item?.date ?? today} className="input" required /></label>
           <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" name="pinned" defaultChecked={item?.pinned} /> {t("x.pinned")}</label>
         </div>

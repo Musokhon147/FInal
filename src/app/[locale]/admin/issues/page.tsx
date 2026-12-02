@@ -58,7 +58,7 @@ export default async function AdminIssues({ params }: PageProps<"/[locale]/admin
         <summary className="cursor-pointer list-none text-sm text-slate-500 hover:text-slate-900">
           <span className="inline-block transition group-open:rotate-90">›</span> {t("pt.advancedIssues")}
         </summary>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <form action={createVolume} className="card space-y-3">
           <h2 className="text-lg">{t("admin.newVolume")}</h2>
           <input type="hidden" name="journal_id" value={journal?.id ?? ""} />
@@ -108,34 +108,36 @@ export default async function AdminIssues({ params }: PageProps<"/[locale]/admin
               <button className="btn-primary">+ {t("pt.addIssueN", { n: 1 })}</button>
             </form>
           )}
-          <table className="table">
-            <tbody>
-              {[...v.issues].sort((a, b) => b.number - a.number).map((i) => (
-                <tr key={i.id}>
-                  <td className="font-medium">
-                    {i.is_special ? `${t("archives.special")} ${i.number}` : t("archives.issue", { n: i.number })}
-                    {tr(i.title, locale) && <span className="block text-xs font-normal text-slate-500">{tr(i.title, locale)}</span>}
-                    {i.pdf_path && <span className="mt-1 inline-block rounded bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-700">PDF</span>}
-                  </td>
-                  <td>
-                    <Link href={`/admin/articles?issue=${i.id}`} className="text-brand-600 hover:underline">
-                      {i.articles?.[0]?.count ?? 0} {t("admin.articles").toLowerCase()}
-                    </Link>
-                  </td>
-                  <td>
-                    <span className={i.status === "published" ? "text-brand-700" : "text-slate-500"}>
-                      {i.status === "published" ? t("admin.isPublished") : t("pt.draftLabel")}
-                    </span>
-                    {i.published_at && <span className="block text-xs text-slate-400">{formatDate(i.published_at, locale)}</span>}
-                  </td>
-                  <td className="whitespace-nowrap text-right">
-                    <Link href={`/admin/issues/${i.id}`} className="mr-3 text-sm text-brand-700 hover:underline">{t("pt.editIssue")}</Link>
-                    <IssueToggle id={i.id} published={i.status === "published"} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className="table">
+              <tbody>
+                {[...v.issues].sort((a, b) => b.number - a.number).map((i) => (
+                  <tr key={i.id}>
+                    <td className="font-medium">
+                      {i.is_special ? `${t("archives.special")} ${i.number}` : t("archives.issue", { n: i.number })}
+                      {tr(i.title, locale) && <span className="block text-xs font-normal text-slate-500">{tr(i.title, locale)}</span>}
+                      {i.pdf_path && <span className="mt-1 inline-block rounded bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-700">PDF</span>}
+                    </td>
+                    <td>
+                      <Link href={`/admin/articles?issue=${i.id}`} className="text-brand-600 hover:underline">
+                        {i.articles?.[0]?.count ?? 0} {t("admin.articles").toLowerCase()}
+                      </Link>
+                    </td>
+                    <td>
+                      <span className={i.status === "published" ? "text-brand-700" : "text-slate-500"}>
+                        {i.status === "published" ? t("admin.isPublished") : t("pt.draftLabel")}
+                      </span>
+                      {i.published_at && <span className="block text-xs text-slate-400">{formatDate(i.published_at, locale)}</span>}
+                    </td>
+                    <td className="whitespace-nowrap text-right">
+                      <Link href={`/admin/issues/${i.id}`} className="mr-3 text-sm text-brand-700 hover:underline">{t("pt.editIssue")}</Link>
+                      <IssueToggle id={i.id} published={i.status === "published"} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ))}
     </div>

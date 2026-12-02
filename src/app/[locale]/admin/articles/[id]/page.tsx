@@ -43,7 +43,7 @@ export default async function EditArticle({ params }: PageProps<"/[locale]/admin
           <input name="keywords" defaultValue={a.keywords.join(", ")} className="input" /></label>
         <label className="block"><span className="label">{t("article.authors")} (JSON)</span>
           <textarea name="authors" defaultValue={JSON.stringify(a.authors, null, 2)} className="input min-h-32 font-mono text-xs" /></label>
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <label className="sm:col-span-2"><span className="label">{t("admin.selectIssue")}</span>
             <select name="issue_id" defaultValue={a.issue_id ?? ""} className="input">
               <option value="">—</option>
@@ -54,7 +54,7 @@ export default async function EditArticle({ params }: PageProps<"/[locale]/admin
           <label><span className="label">{t("admin.firstPage")}</span><input name="first_page" type="number" defaultValue={a.first_page ?? ""} className="input" /></label>
           <label><span className="label">{t("admin.lastPage")}</span><input name="last_page" type="number" defaultValue={a.last_page ?? ""} className="input" /></label>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label><span className="label">DOI</span>
             <input name="doi" defaultValue={a.doi ?? ""} className="input" placeholder="10.xxxxx/xxxx" pattern={DOI_PATTERN} title={t("ix.badDoi")} aria-describedby="doi-hint" />
             <span id="doi-hint" className="mt-1 block text-xs text-slate-500">

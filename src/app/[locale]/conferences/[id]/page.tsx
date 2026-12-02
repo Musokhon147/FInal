@@ -76,7 +76,7 @@ export default async function ConferencePage({ params }: PageProps<"/[locale]/co
       <section>
         <h2 className="mb-6 text-2xl">{t("x.proceedings")}</h2>
         {!procs.length ? <p className="text-slate-500">{t("x.proceedingsSoon")}</p> : (
-          <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
             <div className="space-y-4">
               {procs.map((p) => (
                 <Link key={p.id} href={`/issue/${p.id}`} className="block">

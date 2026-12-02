@@ -45,7 +45,7 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
         {!submissions.length ? (
           <p className="text-slate-500">{t("dashboard.noSubmissions")}</p>
         ) : (
-          <table className="table">
+          <table className="table table-stack">
             <thead>
               <tr><th>{t("common.title")}</th><th>{t("common.status")}</th><th>{t("dashboard.updated")}</th></tr>
             </thead>
@@ -55,8 +55,8 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
                   <td>
                     <Link href={`/dashboard/submissions/${s.id}`} className="text-brand-700 hover:underline">{s.title}</Link>
                   </td>
-                  <td><StatusBadge status={s.status} /></td>
-                  <td className="whitespace-nowrap text-slate-500">{formatDate(s.updated_at, locale)}</td>
+                  <td data-label={t("common.status")}><StatusBadge status={s.status} /></td>
+                  <td data-label={t("dashboard.updated")} className="whitespace-nowrap text-slate-500">{formatDate(s.updated_at, locale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -70,7 +70,7 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
           {!assignments.length ? (
             <p className="text-slate-500">{t("dashboard.noReviews")}</p>
           ) : (
-            <table className="table">
+            <table className="table table-stack">
               <thead>
                 <tr><th>{t("common.title")}</th><th>{t("common.status")}</th><th>{t("admin.dueDate")}</th></tr>
               </thead>
@@ -82,8 +82,8 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
                         {r.submissions?.title}
                       </Link>
                     </td>
-                    <td>{t(`reviewStatus.${r.status}`)}</td>
-                    <td className="whitespace-nowrap text-slate-500">{formatDate(r.due_at, locale)}</td>
+                    <td data-label={t("common.status")}>{t(`reviewStatus.${r.status}`)}</td>
+                    <td data-label={t("admin.dueDate")} className="whitespace-nowrap text-slate-500">{formatDate(r.due_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>

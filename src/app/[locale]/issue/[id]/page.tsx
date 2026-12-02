@@ -60,7 +60,7 @@ export default async function IssuePage({ params }: PageProps<"/[locale]/issue/[
         )}
         {issueLabel(t, issue)}
       </nav>
-      <div className="grid gap-8 md:grid-cols-[240px_1fr]">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[240px_minmax(0,1fr)]">
       <div className="md:sticky md:top-28 md:self-start">
         <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} size="lg"
           volumeLabel={issue.volumes ? t("archives.volume", { n: issue.volumes.number, year: issue.volumes.year }) : ""}

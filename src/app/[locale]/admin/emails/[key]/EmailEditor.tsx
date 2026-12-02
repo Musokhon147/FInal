@@ -38,7 +38,7 @@ export default function EmailEditor({ emailKey, initial, defaults, vars, sample,
   };
 
   return (
-    <div className="mt-6 grid gap-6 xl:grid-cols-2">
+    <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
       <div className="card space-y-4 p-6">
         <div className="flex gap-1 rounded-full border border-slate-200 p-1 text-sm" role="tablist">
           {LANGS.map(([l, label]) => (

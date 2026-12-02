@@ -55,7 +55,7 @@ export function PanelSkeleton() {
   return (
     <div className="space-y-6">
       <TitleSkeleton />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="card space-y-3"><Bone className="h-3.5 w-1/2 rounded" /><Bone className="h-9 w-16 rounded-lg" /></div>
         ))}
@@ -68,7 +68,7 @@ export function PanelSkeleton() {
 /** Shown instantly when opening an article (pages without loading.tsx, so 404s keep their status). */
 export function ArticleSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-6">
         <Bone className="h-3.5 w-40 rounded" />
         <div className="space-y-3"><Bone className="h-10 w-11/12 rounded-xl" /><Bone className="h-10 w-2/3 rounded-xl" /></div>
@@ -87,7 +87,7 @@ export function ArticleSkeleton() {
 
 export function IssueSkeleton() {
   return (
-    <div className="grid gap-10 md:grid-cols-[240px_1fr]">
+    <div className="grid grid-cols-1 gap-10 md:grid-cols-[240px_minmax(0,1fr)]">
       <div className="space-y-3"><Bone className="aspect-[3/4] w-full rounded-xl" /><Bone className="h-4 w-2/3 rounded" /><Bone className="h-3 w-1/2 rounded" /></div>
       <div className="space-y-6">
         <Bone className="h-10 w-2/3 rounded-xl" />

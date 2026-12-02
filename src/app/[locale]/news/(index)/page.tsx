@@ -21,7 +21,7 @@ export default async function NewsPage({ params }: PageProps<"/[locale]/news">) 
   return (
     <div>
       <h1 className="text-4xl font-light sm:text-5xl">{t("news")}</h1>
-      <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((n) => <NewsCard key={n.id} item={n} locale={locale} />)}</ul>
+      <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">{list.map((n) => <NewsCard key={n.id} item={n} locale={locale} />)}</ul>
     </div>
   );
 }

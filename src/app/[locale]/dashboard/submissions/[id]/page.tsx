@@ -34,7 +34,7 @@ export default async function MySubmissionPage({ params }: PageProps<"/[locale]/
     : { data: null };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-6">
         <Link href="/dashboard" className="text-sm text-brand-600 hover:underline">← {t("common.back")}</Link>
         <div className="card">

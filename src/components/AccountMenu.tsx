@@ -27,7 +27,7 @@ export default function AccountMenu({ name, labels, staff, logout }: {
   return (
     <div ref={box} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label={labels.account} title={name}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-900 transition hover:border-brand-600">
+        className="flex h-10 w-10 items-center justify-center rounded-full border sm:h-9 sm:w-9 border-slate-200 bg-slate-100 text-xs font-semibold text-slate-900 transition hover:border-brand-600">
         {initials}
       </button>
       {open && (

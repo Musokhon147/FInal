@@ -35,7 +35,7 @@ export default async function ForAuthorsPage({ params, searchParams }: PageProps
       <h1 className="text-4xl font-light sm:text-5xl">{page ? tr(page.title, locale) || t("forAuthorsTitle") : t("forAuthorsTitle")}</h1>
       <p className="mt-4 max-w-2xl text-slate-600">{t("forAuthorsLead")}</p>
 
-      <nav className="mt-8 grid gap-2 sm:grid-cols-3" aria-label={t("chooseType")}>
+      <nav className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label={t("chooseType")}>
         {PUB_TYPES.map((k) => (
           <Link key={k} href={k === "journal" ? "/for-authors" : `/for-authors?type=${ARCHIVE_TABS[k]}`} scroll={false}
             aria-current={active === k ? "page" : undefined}

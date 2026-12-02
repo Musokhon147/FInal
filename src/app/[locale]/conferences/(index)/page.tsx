@@ -26,7 +26,7 @@ export default async function ConferencesPage({ params }: PageProps<"/[locale]/c
       {upcoming.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-6 text-xl">{t("upcoming")}</h2>
-          <ul className="grid gap-5 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {upcoming.map((c) => {
               const n = daysUntil(c.registration_deadline);
               return <ConferenceCard key={c.id} c={c} locale={locale} scopeLabel={tp(c.scope ?? "local")} note={n !== null ? t("daysLeft", { n }) : undefined} />;
@@ -37,7 +37,7 @@ export default async function ConferencesPage({ params }: PageProps<"/[locale]/c
       {past.length > 0 && (
         <section className="mt-14">
           <h2 className="mb-6 text-xl">{t("past")}</h2>
-          <ul className="grid gap-5 md:grid-cols-2">{past.map((c) => <ConferenceCard key={c.id} c={c} locale={locale} scopeLabel={tp(c.scope ?? "local")} />)}</ul>
+          <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">{past.map((c) => <ConferenceCard key={c.id} c={c} locale={locale} scopeLabel={tp(c.scope ?? "local")} />)}</ul>
         </section>
       )}
     </div>

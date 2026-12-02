@@ -80,7 +80,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       {issue && (
         <section data-reveal id="current" className="scroll-mt-24 py-12">
-          <div className="grid gap-10 lg:grid-cols-[300px_1fr]">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <Link href={`/issue/${issue.id}`} className="block">
                 <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} size="lg"
@@ -118,7 +118,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <section data-reveal className="py-12">
         <h2 data-scramble className="text-3xl sm:text-4xl">{t("x.numbersTitle")}</h2>
-        <dl className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {figures.map(([n, suf, label]) => (
             <div key={label} className="border-t border-slate-200 pt-5">
               <dt className="sr-only">{label}</dt>
@@ -131,7 +131,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <section data-reveal data-scene-zone="split4" className="py-12">
         <h2 data-scramble className="max-w-xl text-3xl leading-tight sm:text-4xl">{t("x.howTitle")}</h2>
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200/50 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200/50 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([h, p], i) => (
             <li key={h} className="step bg-slate-50/50 p-7" style={{ transitionDelay: `${i * 140}ms` }}>
               <span className="step-num font-serif text-4xl font-light text-accent">{i + 1}</span>
@@ -152,7 +152,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <h2 data-scramble className="text-3xl sm:text-4xl">{t("x.news")}</h2>
             <Link href="/news" className="text-sm font-semibold text-brand-700 hover:underline">{t("x.allNews")}</Link>
           </div>
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">{news.map((n) => <NewsCard key={n.id} item={n} locale={locale} />)}</ul>
+          <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">{news.map((n) => <NewsCard key={n.id} item={n} locale={locale} />)}</ul>
         </section>
       )}
     </div>

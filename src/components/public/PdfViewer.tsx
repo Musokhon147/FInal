@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
@@ -8,6 +8,8 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
  * Reads the article PDF right on the page (pdf.js draws each page, so it also works on phones,
  * where an embedded PDF usually only offers a download). Pages are drawn as they scroll into view.
  */
+const noop = () => () => {};
+
 export default function PdfViewer({ url, downloadHref }: { url: string; downloadHref: string }) {
   const t = useTranslations("x");
   const box = useRef<HTMLDivElement>(null);
@@ -61,7 +63,8 @@ export default function PdfViewer({ url, downloadHref }: { url: string; download
     return () => { io.disconnect(); track.disconnect(); tasks.forEach((tk) => tk.cancel()); };
   }, [pages, zoom, full]);
 
-  // fullscreen state follows the browser
+  // fullscreen state follows the browser; iPhone Safari can't put a page element in fullscreen, so the button hides there
+  const canFull = useSyncExternalStore(noop, () => !!document.fullscreenEnabled, () => true);
   useEffect(() => {
     const on = () => setFull(document.fullscreenElement === box.current?.parentElement);
     document.addEventListener("fullscreenchange", on);
@@ -81,15 +84,20 @@ export default function PdfViewer({ url, downloadHref }: { url: string; download
   return (
     <div className="pdf-viewer mt-4 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 text-sm">
-        <button className="pdf-btn" onClick={() => go(current - 1)} disabled={current <= 1} aria-label={t("pdfPrev")}>‹</button>
-        <span className="min-w-[4.5rem] text-center tabular-nums text-slate-600">{pages.length ? `${current} / ${pages.length}` : "…"}</span>
-        <button className="pdf-btn" onClick={() => go(current + 1)} disabled={current >= pages.length} aria-label={t("pdfNext")}>›</button>
-        <span className="mx-1 h-5 w-px bg-slate-200" aria-hidden="true" />
-        <button className="pdf-btn" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} aria-label={t("pdfZoomOut")}>−</button>
-        <span className="w-12 text-center tabular-nums text-slate-600">{Math.round(zoom * 100)}%</span>
-        <button className="pdf-btn" onClick={() => setZoom((z) => Math.min(2.4, +(z + 0.2).toFixed(1)))} aria-label={t("pdfZoomIn")}>+</button>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <button className="pdf-btn" onClick={() => go(current - 1)} disabled={current <= 1} aria-label={t("pdfPrev")}>‹</button>
+          <span className="min-w-[4.5rem] text-center tabular-nums text-slate-600">{pages.length ? `${current} / ${pages.length}` : "…"}</span>
+          <button className="pdf-btn" onClick={() => go(current + 1)} disabled={current >= pages.length} aria-label={t("pdfNext")}>›</button>
+        </div>
+        {/* phones zoom with two fingers, so the zoom buttons only show on wider screens */}
+        <div className="hidden items-center gap-2 sm:flex">
+          <span className="mx-1 h-5 w-px bg-slate-200" aria-hidden="true" />
+          <button className="pdf-btn" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} aria-label={t("pdfZoomOut")}>−</button>
+          <span className="w-12 text-center tabular-nums text-slate-600">{Math.round(zoom * 100)}%</span>
+          <button className="pdf-btn" onClick={() => setZoom((z) => Math.min(2.4, +(z + 0.2).toFixed(1)))} aria-label={t("pdfZoomIn")}>+</button>
+        </div>
         <div className="ml-auto flex items-center gap-2">
-          <button className="pdf-btn px-3" onClick={toggleFull}>{full ? t("pdfExitFull") : t("pdfFull")}</button>
+          {canFull && <span className="hidden sm:inline-flex"><button className="pdf-btn px-3" onClick={toggleFull}>{full ? t("pdfExitFull") : t("pdfFull")}</button></span>}
           <a className="btn-primary px-3 py-1.5 text-sm" href={downloadHref}>{t("pdfDownload")}</a>
         </div>
       </div>

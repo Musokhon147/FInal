@@ -70,7 +70,7 @@ export default async function StatsPage({ params, searchParams }: PageProps<"/[l
         </div>
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map(([label, value, hint]) => (
           <div key={label} className="card p-5">
             <dt className="text-sm text-slate-500">{label}</dt>
@@ -79,7 +79,7 @@ export default async function StatsPage({ params, searchParams }: PageProps<"/[l
         ))}
       </dl>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <section className="card xl:col-span-2"><h2 className="mb-4 text-lg">{t("perMonth")}</h2><BarChart rows={months} /></section>
         <section className="card">
           <h2 className="mb-4 text-lg">{t("decisions")}</h2>
