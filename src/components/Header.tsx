@@ -81,7 +81,7 @@ export default async function Header() {
           <Link href="/dashboard/submit" className="btn-gold hidden sm:inline-flex">{t("nav.submit")}</Link>
         </div>
       </div>
-      <nav className="flex gap-5 overflow-x-auto whitespace-nowrap border-t border-white/5 px-5 py-2 text-sm xl:hidden" aria-label="Main mobile">
+      <nav className="no-scrollbar flex gap-5 overflow-x-auto whitespace-nowrap border-t border-white/5 px-5 py-2 text-sm xl:hidden" aria-label="Main mobile">
         <Link href="/current" className="navlink shrink-0">{t("pt.currentJournal")}</Link>
         <Link href="/current/conferences" className="navlink shrink-0">{t("pt.currentConference")}</Link>
         <Link href="/archives" className="navlink shrink-0">{t("nav.archives")}</Link>

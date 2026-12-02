@@ -49,6 +49,11 @@ A yellow banner shows the site is in demo mode. Changes are kept in memory and r
 > On Vercel, demo changes (e.g. a test submission) may disappear between page loads, because each request
 > can hit a fresh server. That is expected in demo mode; with Supabase everything is saved.
 
+**Server region.** `vercel.json` runs the server code in Tokyo (`hnd1`), next to the live Supabase database
+(`ap-northeast-1`), so each database call stays inside one region. If the database moves, change `regions` to match.
+The daily `/api/cron/review-reminders` call also makes one small public read, which keeps a free Supabase project
+from pausing after a quiet week.
+
 ## Connect Supabase (go live)
 
 1. **Create a Supabase project** at supabase.com.
