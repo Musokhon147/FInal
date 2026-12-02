@@ -62,9 +62,12 @@ export default async function IssuePage({ params }: PageProps<"/[locale]/issue/[
       </nav>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[240px_minmax(0,1fr)]">
       <div className="md:sticky md:top-28 md:self-start">
-        <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} size="lg"
-          volumeLabel={issue.volumes ? t("archives.volume", { n: issue.volumes.number, year: issue.volumes.year }) : ""}
-          topic={topicOf((articles ?? []) as unknown as ListedArticle[])} coverUrl={issue.cover_url} hasPdf={!!issue.pdf_path} />
+        {/* phones: a smaller cover, so the title and article list start on the first screen */}
+        <div className="mx-auto w-full max-w-[200px] sm:max-w-[240px]">
+          <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} size="lg"
+            volumeLabel={issue.volumes ? t("archives.volume", { n: issue.volumes.number, year: issue.volumes.year }) : ""}
+            topic={topicOf((articles ?? []) as unknown as ListedArticle[])} coverUrl={issue.cover_url} hasPdf={!!issue.pdf_path} />
+        </div>
         {issue.pdf_path && <a href={publicFileUrl("articles", issue.pdf_path)} className="btn-primary mt-5 w-full justify-center" download>{t("pt.fullPdf")}</a>}
       </div>
       <div className="card">

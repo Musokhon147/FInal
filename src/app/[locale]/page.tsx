@@ -82,7 +82,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <section data-reveal id="current" className="scroll-mt-24 py-12">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <Link href={`/issue/${issue.id}`} className="block">
+              <Link href={`/issue/${issue.id}`} className="block w-full max-w-[220px] sm:max-w-[260px] lg:max-w-none">
                 <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} size="lg"
                   volumeLabel={vol ? t("archives.volume", { n: vol.number, year: vol.year }) : ""} topic={topicOf(articles)} />
               </Link>

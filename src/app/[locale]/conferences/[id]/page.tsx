@@ -79,7 +79,7 @@ export default async function ConferencePage({ params }: PageProps<"/[locale]/co
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
             <div className="space-y-4">
               {procs.map((p) => (
-                <Link key={p.id} href={`/issue/${p.id}`} className="block">
+                <Link key={p.id} href={`/issue/${p.id}`} className="mx-auto block w-full max-w-[200px] sm:max-w-[240px]">
                   <IssueCover id={p.id} number={p.number} isSpecial={p.is_special} size="lg"
                     volumeLabel={p.volumes ? t("archives.volume", { n: p.volumes.number, year: p.volumes.year }) : ""} topic={topicOf(articles)} />
                 </Link>
