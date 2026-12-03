@@ -414,3 +414,97 @@ main table { overflow-wrap: normal; }
 @media print {
   [data-depth-on] { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
+
+/*
+ * 3D book (home page): IssueBook.tsx draws it, BookScroll.tsx sets --enter, --open and --flip (0..1)
+ * on the stage while it scrolls past. The stage is three screens tall and its inside stays on
+ * screen, so the book opens while the reader scrolls. Without motion it simply lies open.
+ */
+@layer components {
+  .book-stage { --enter: 1; --open: 1; --flip: 0; --pan: 0; --mx: 0; --my: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.fx-off) .book-stage:not(.book-still) { height: 300vh; }
+    html:not(.fx-off) .book-stage:not(.book-still) .book-sticky { position: sticky; top: 0; height: 100svh; }
+  }
+  .book-sticky { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.75rem; padding: 7rem 0 2rem; overflow: hidden; }
+  .book-intro { align-self: stretch; text-align: left; opacity: clamp(0.15, calc(1 - var(--open) * 0.85), 1); }
+  .book-hint { opacity: calc(1 - var(--open) * 3); }
+  .book-scene { position: relative; width: 100%; display: flex; justify-content: center; perspective: 1800px; perspective-origin: 50% 35%; opacity: var(--enter); }
+
+  .book3 {
+    --pw: min(300px, 70vw, calc((100svh - 330px) / 1.38)); --ph: calc(var(--pw) * 1.38);
+    /* phones show one page at a time: the right-hand page in the middle; while the page turns the view
+       follows it to the featured article on the left, then glides back to "in this issue" */
+    --shift-closed: calc(var(--pw) * -0.5); --shift-open: calc(var(--pw) * (var(--flip) - var(--pan) - 0.5));
+    position: relative; width: calc(var(--pw) * 2); height: var(--ph); flex: none; transform-style: preserve-3d;
+    transform:
+      translateX(calc(var(--shift-open) + (1 - var(--open)) * (var(--shift-closed) - var(--shift-open))))
+      translateZ(calc((1 - var(--enter)) * -900px))
+      rotateX(calc((1 - var(--enter)) * 30deg + 14deg - var(--open) * 7deg - var(--my) * 8deg))
+      rotateY(calc((1 - var(--enter)) * -38deg + var(--mx) * 10deg))
+      rotateZ(calc((1 - var(--enter)) * -9deg));
+  }
+  @media (min-width: 1024px) {
+    .book-sticky { padding: 5rem 0 2rem; }
+    .book-intro { position: absolute; left: 0.25rem; top: 50%; max-width: 22rem; transform: translateY(-50%) translateX(calc(var(--open) * -18px)); opacity: clamp(0, calc(1 - var(--open) * 2.6), 1); }
+    .book3 { --pw: min(340px, 25vw, calc((100svh - 190px) / 1.38)); --shift-closed: calc(var(--pw) * 0.3); --shift-open: 0px; }
+  }
+  .book3-bounds { position: absolute; top: 0; height: var(--ph); left: calc(var(--pw) * clamp(0, 1 - var(--flip) + var(--pan), 1)); width: var(--pw); pointer-events: none; }
+  @media (min-width: 1024px) { .book3-bounds { left: calc(var(--pw) * (1 - var(--open))); width: calc(var(--pw) * (1 + var(--open))); } }
+  .book3-shadow { position: absolute; left: calc(var(--pw) * (1 - var(--open)) - 6%); width: calc(var(--pw) * (1 + var(--open)) + 12%); bottom: calc(var(--ph) * -0.09); height: calc(var(--ph) * 0.14); background: radial-gradient(closest-side, rgb(5 11 34 / 0.38), transparent); transform: translateZ(-30px); pointer-events: none; }
+  .book3-page, .book3-leaf { position: absolute; top: 0; left: var(--pw); width: var(--pw); height: var(--ph); }
+  .book3-under { border-radius: 2px 10px 10px 2px; box-shadow: 1px 1px 0 #efe7d3, 2px 2px 0 #e2d7bf, 3px 2px 0 #efe7d3, 4px 3px 0 #d8ccb1, 14px 22px 36px -14px rgb(5 11 34 / 0.5); }
+  .book3-leaf { transform-origin: 0 50%; transform-style: preserve-3d; transform: rotateY(calc(var(--a) * -1deg)) translateZ(calc(var(--k) * 1.2px)); }
+  .book3-cover { --a: calc(var(--open) * 179); }
+  .book3-leaf:not(.book3-cover) { --a: calc(var(--flip) * 177); }
+  .bk-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 2px 10px 10px 2px; }
+  .bk-back { transform: rotateY(180deg); border-radius: 10px 2px 2px 10px; }
+  /* paper: cream, a gutter shadow toward the spine, type that scales with the page */
+  .bk-paper { background: #fffdf7 linear-gradient(90deg, rgb(28 34 56 / 0.1), transparent 9%); color: #1c2238; padding: calc(var(--pw) * 0.09) calc(var(--pw) * 0.085); font-size: calc(var(--pw) * 0.042); line-height: 1.45; }
+  .bk-back.bk-paper { background: #fffdf7 linear-gradient(270deg, rgb(28 34 56 / 0.1), transparent 9%); }
+  .book3-leaf:not(.book3-cover) .bk-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(28 34 56 / 0.22), transparent 70%); opacity: sin(var(--flip) * 180deg); pointer-events: none; }
+  .bk-head { display: flex; justify-content: space-between; gap: 1em; margin-bottom: 1.1em; padding-bottom: 0.55em; border-bottom: 1px solid rgb(176 125 16 / 0.35); font-size: 0.68em; color: #7a6a45; }
+  .bk-small { font-size: 0.72em; color: #5d6375; }
+  .bk-toc li { display: flex; align-items: baseline; gap: 0.7em; padding: 0.5em 0; border-bottom: 1px dotted rgb(28 34 56 / 0.2); }
+  .bk-toc-n { flex: none; width: 1.1em; font-family: var(--font-serif); color: #b07d10; }
+  .bk-toc-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; line-height: 1.28; color: #1c2238; }
+  .bk-toc-title:hover { text-decoration: underline; }
+  .bk-toc-p { flex: none; font-size: 0.72em; font-variant-numeric: tabular-nums; color: #7a6a45; }
+  .bk-feat-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0.35em; font-family: var(--font-serif); font-size: 1.2em; line-height: 1.22; color: #1c2238; }
+  .bk-abstract { display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; margin-top: 1em; font-size: 0.8em; line-height: 1.65; color: #2d3348; }
+  /* an illuminated first letter, as in a manuscript */
+  .bk-abstract::first-letter { float: left; margin: 0.08em 0.14em 0 0; font-family: var(--font-serif); font-size: 3.2em; line-height: 0.85; color: #b07d10; }
+  .bk-link { display: inline-block; margin-top: 0.9em; font-size: 0.8em; font-weight: 600; color: #0f6d65; }
+  .bk-folio { position: absolute; bottom: calc(var(--pw) * 0.045); font-size: 0.66em; color: #9a8a62; }
+  .bk-folio-r { right: 1.5em; } .bk-folio-l { left: 1.5em; }
+  .bk-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.8em; margin-top: 1.4em; }
+  .bk-figure { font-family: var(--font-serif); font-size: 2.5em; font-weight: 300; line-height: 1; color: #1c2238; }
+  .bk-actions { position: absolute; left: calc(var(--pw) * 0.085); right: calc(var(--pw) * 0.085); bottom: calc(var(--pw) * 0.15); display: flex; flex-direction: column; gap: 0.6em; }
+  .bk-btn { justify-content: center; font-size: 0.82em; }
+  /* buttons printed on the paper look the same in both themes */
+  .bk-paper .btn-primary { background: #0f6d65; color: #fff; border-color: #0f6d65; box-shadow: none; }
+  .bk-paper .btn-secondary { background: transparent; color: #1c2238; border-color: rgb(28 34 56 / 0.25); box-shadow: none; }
+  .bk-paper .btn-secondary:hover { border-color: #b07d10; }
+  /* the cover */
+  .bk-cover { background: var(--bk-bg); color: #cdd5e8; }
+  .bk-cover::after { content: ""; position: absolute; inset-block: 0; left: 0; width: 7%; background: linear-gradient(90deg, rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.07) 60%, transparent); pointer-events: none; }
+  .bk-cover-rule { position: absolute; inset: calc(var(--pw) * 0.045); border: 1px solid color-mix(in srgb, var(--bk-fg) 55%, transparent); border-radius: 2px 8px 8px 2px; }
+  .bk-cover-topic { position: absolute; left: 12%; right: 12%; top: 10%; font-size: calc(var(--pw) * 0.038); line-height: 1.35; }
+  .bk-cover-star { position: absolute; left: 50%; top: 42%; width: 36%; translate: -50% -50%; opacity: 0.9; }
+  .bk-cover-foot { position: absolute; left: 12%; right: 12%; bottom: 10%; }
+  .bk-cover-num { font-family: var(--font-serif); font-weight: 300; font-size: calc(var(--pw) * 0.2); line-height: 0.9; }
+  .bk-cover-meta { margin-top: 0.6em; font-size: calc(var(--pw) * 0.036); line-height: 1.4; }
+  .bk-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.4), transparent 45%); opacity: calc(sin(var(--open) * 180deg) * 0.8); pointer-events: none; }
+  .bk-endpaper { background: color-mix(in srgb, var(--bk-bg) 88%, #000); }
+  .bk-plate { position: absolute; left: 14%; right: 14%; top: 50%; translate: 0 -50%; padding: 1.2em 1em; border-radius: 6px; text-align: center; background: #fffdf7; color: #1c2238; font-size: calc(var(--pw) * 0.042); box-shadow: 0 0 0 1px rgb(176 125 16 / 0.45), 0 0 0 5px #fffdf7, 0 0 0 6px rgb(176 125 16 / 0.35), 0 18px 30px -12px rgb(0 0 0 / 0.5); }
+  .bk-plate-num { margin: 0.15em 0; font-family: var(--font-serif); font-size: 3.2em; font-weight: 300; line-height: 1; }
+
+  /* motion off: the book lies open on the contents, the title above it */
+  .book-still .book-sticky, html.fx-off .book-sticky { padding-top: 2rem; }
+  .book-still .book-intro, html.fx-off .book-intro { position: static; transform: none; opacity: 1; }
+  .book-still .book-hint, html.fx-off .book-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-intro { position: static !important; transform: none !important; opacity: 1 !important; }
+  .book-hint { display: none; }
+}

@@ -437,7 +437,17 @@
     "foundInAbstract": "В аннотации",
     "searchHint": "Ищите по названию, автору, ключевым словам или тексту статьи",
     "description": "Описание",
-    "viewOnSite": "Открыть на сайте"
+    "viewOnSite": "Открыть на сайте",
+    "bookContents": "Содержание",
+    "bookFeatured": "Избранная статья",
+    "bookInIssue": "В этом выпуске",
+    "bookNArticles": "статей",
+    "bookNPages": "страниц",
+    "bookNAuthors": "авторов",
+    "bookHint": "Прокрутите вниз, чтобы открыть выпуск",
+    "bookRead": "Читать статью",
+    "bookAll": "Все статьи этого выпуска",
+    "bookMore": "и ещё {n} в полном выпуске"
   },
   "adm": {
     "stats": "Статистика",

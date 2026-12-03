@@ -50,7 +50,7 @@ function mark(intro: boolean, onlyNew = false) {
       if (kinds.has(el) || el.id === "article-body" || el.closest("[data-depth-skip]")) return;
       if (onlyNew && el.closest("[data-depth-on]")) return;
       const inArticle = !!el.closest("#article-body");
-      kinds.set(el, el.dataset.depth ?? (inArticle && el.tagName !== "H1" ? "text" : kind));
+      kinds.set(el, el.dataset.depth ?? (el.tagName === "H1" ? "title" : inArticle ? "text" : el.tagName === "H2" ? "head" : kind));
     });
   }
   // only the outermost block of a nest moves; nothing inside sticky or fixed parts
@@ -65,7 +65,9 @@ function mark(intro: boolean, onlyNew = false) {
     el.dataset.depthOn = kinds.get(el) || "rise";
     if (el.dataset.depthOn === "fan") el.style.setProperty("--side", (((r.left + r.width / 2) / W - 0.5) * 2).toFixed(2));
     const onScreen = r.top < H && r.bottom > 0;
-    if (onScreen && intro) {
+    // an article title arriving from a list already flies over in the page transition
+    const morphs = el.tagName === "H1" && !!el.closest("#article-body");
+    if (onScreen && intro && !morphs) {
       el.dataset.depthStatic = "intro";
       el.style.setProperty("--delay", `${Math.min(n++ * 70, 560) + 120}ms`);
     } else if (onScreen || top + enter > maxScroll + H) el.dataset.depthStatic = "";

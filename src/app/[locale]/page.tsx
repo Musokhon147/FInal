@@ -4,11 +4,11 @@ import { initLocale } from "@/lib/locale";
 import { alternates } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { cfpWindow, getJournal, getJournalNumbers } from "@/lib/data";
-import { formatDate, tr } from "@/lib/i18n-field";
+import { formatDate, tr, trExact } from "@/lib/i18n-field";
 import { issueLabel } from "@/lib/issue-label";
 import type { NewsItem } from "@/lib/types";
 import ArticleList, { ARTICLE_LIST_SELECT, topicOf, type ListedArticle } from "@/components/public/ArticleList";
-import IssueCover from "@/components/design/IssueCover";
+import IssueBook from "@/components/design/IssueBook";
 import Countdown from "@/components/fx/Countdown";
 import NewsCard from "@/components/design/NewsCard";
 import FoldTitle from "@/components/design/FoldTitle";
@@ -35,6 +35,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     ? await supabase.from("articles").select(ARTICLE_LIST_SELECT).eq("issue_id", issue.id).eq("status", "published").order("sort_order").order("first_page")
     : { data: [] };
   const articles = (arts ?? []) as unknown as ListedArticle[];
+  // the first article, shown on the book's featured page with the start of its abstract
+  const first = articles[0];
+  const { data: firstFull } = first
+    ? await supabase.from("articles").select("id, abstract, abstract_i18n").eq("id", first.id).maybeSingle()
+    : { data: null };
+  const fullAbstract = ((firstFull && (trExact(firstFull.abstract_i18n, locale) || firstFull.abstract)) || "").trim();
+  const featured = first ? {
+    id: first.id,
+    title: trExact(first.title_i18n, locale) || first.title,
+    authors: first.authors.map((au) => au.name).join(", "),
+    abstract: fullAbstract.length > 520 ? fullAbstract.slice(0, 520).replace(/\s+\S*$/, "") + "…" : fullAbstract,
+    section: first.sections ? tr(first.sections.title, locale) : undefined,
+  } : null;
   const steps = t.raw("x.steps") as [string, string][];
   const cfp = cfpWindow(journal?.cfp_deadline);
   const cfpEnd = cfp?.end ?? null;
@@ -80,20 +93,20 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       )}
 
       {issue && (
-        <section data-reveal data-story="frame" id="current" className="scroll-mt-24 py-12">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <Link href={`/issue/${issue.id}`} data-story-target className="block w-full max-w-[220px] sm:max-w-[260px] lg:max-w-none">
-                <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} size="lg"
-                  volumeLabel={vol ? t("archives.volume", { n: vol.number, year: vol.year }) : ""} topic={topicOf(articles)} />
-              </Link>
-              <h2 data-scramble className="mt-8 text-2xl">{t("home.currentIssue")}</h2>
-              <p className="mt-2 text-sm text-slate-500">{issueLabel(t, issue as never)}<br />{formatDate(issue.published_at, locale)}</p>
-              <Link href={`/issue/${issue.id}`} className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline">{t("home.viewIssue")}</Link>
+        <>
+          {/* the current issue as a 3D book that opens while scrolling (the particle frame gathers around it) */}
+          <IssueBook issueId={issue.id} number={issue.number} isSpecial={issue.is_special}
+            volumeLabel={vol ? t("archives.volume", { n: vol.number, year: vol.year }) : ""}
+            issueText={issueLabel(t, issue as never)} dateText={formatDate(issue.published_at, locale)}
+            journalTitle={tr(journal?.title, locale)} topic={topicOf(articles)} articles={articles} featured={featured} locale={locale} />
+          <section className="py-12">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="text-3xl sm:text-4xl">{t("x.bookAll")}</h2>
+              <Link href={`/issue/${issue.id}`} className="text-sm font-semibold text-brand-700 hover:underline">{t("home.viewIssue")}</Link>
             </div>
-            <div className="card p-2 sm:p-4"><ArticleList articles={articles} /></div>
-          </div>
-        </section>
+            <div className="card mt-8 p-2 sm:p-4"><ArticleList articles={articles} /></div>
+          </section>
+        </>
       )}
 
       {cfpEnd && (

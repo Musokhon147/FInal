@@ -117,9 +117,17 @@ export function createScene(canvas: HTMLCanvasElement): SceneApi {
    * gildU = where a particle sits along the border (0..1), for the glint that runs around it.
    */
   const gilded = new Float32Array(N * 3), gildU = new Float32Array(N);
+  // each particle's fixed place in the frame (part, position along it, ornament point, jitter), so the
+  // frame can follow an element that changes size (a book opening) without its particles jumping
+  const gPart = new Uint8Array(N), gU = new Float32Array(N), gA = new Float32Array(N), gB = new Float32Array(N), gC = new Float32Array(N), gZ = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = Math.random();
+    gPart[i] = r < 0.3 ? 0 : r < 0.46 ? 1 : r < 0.665 ? 2 : r < 0.69 ? 3 : r < 0.75 ? 4 : 5;
+    gU[i] = Math.random(); gA[i] = Math.random(); gB[i] = Math.random(); gC[i] = Math.random(); gZ[i] = Math.random() * 2 - 1;
+  }
   let gildKey = "";
   function buildGilded(hw: number, hh: number) {
-    const key = `${hw.toFixed(2)},${hh.toFixed(2)}`;
+    const key = `${hw.toFixed(3)},${hh.toFixed(3)}`;
     if (key === gildKey) return;
     gildKey = key;
     const P = 4 * (hw + hh);
@@ -136,22 +144,26 @@ export function createScene(canvas: HTMLCanvasElement): SceneApi {
     const mids: [number, number, number][] = [[0, hh, hw / P], [hw, 0, (2 * hw + hh) / P], [0, -hh, (3 * hw + 2 * hh) / P], [-hw, 0, (4 * hw + 3 * hh) / P]];
     const cr = Math.min(0.18, 0.12 * Math.min(hw, hh)), gap = 0.07;
     for (let i = 0; i < N; i++) {
-      const r = Math.random(); let x: number, y: number, z = rand(-0.03, 0.03), u = Math.random();
-      if (r < 0.3) [x, y] = edge(hw, hh, u);
-      else if (r < 0.45) [x, y] = edge(hw - gap, hh - gap, u);
-      else if (r < 0.65) {
-        const c = Math.floor(Math.random() * 4), [px, py] = Math.random() < 0.75 ? onPoly(starPoly, Math.random()) : onPoly(rosette, Math.random());
-        x = corners[c][0] + (px * cr) / R; y = corners[c][1] + (py * cr) / R; u = cornerU[c]; z = rand(-0.05, 0.05);
-      } else if (r < 0.69) {
-        const m = mids[Math.floor(Math.random() * 4)], a = Math.floor(Math.random() * 4) * (Math.PI / 2), b = a + Math.PI / 2, f = Math.random(), d = cr * 0.6;
-        x = m[0] + (Math.cos(a) * (1 - f) + Math.cos(b) * f) * d; y = m[1] + (Math.sin(a) * (1 - f) + Math.sin(b) * f) * d; u = m[2];
-      } else if (r < 0.75) {
-        const o = rand(0.04, 0.3); [x, y] = edge(hw + o, hh + o, u);
-        x += rand(-0.05, 0.05); y += rand(-0.05, 0.05); z = rand(-0.4, 0.4); u = -1; // dust: no glint
-      } else {
-        x = field[i * 3]; y = field[i * 3 + 1]; z = field[i * 3 + 2] - 4; u = -1; // far away, around the whole screen
+      let x: number, y: number, z = gZ[i] * 0.03, u = gU[i];
+      switch (gPart[i]) {
+        case 0: [x, y] = edge(hw, hh, u); break;                // outer rule
+        case 1: [x, y] = edge(hw - gap, hh - gap, u); break;    // inner rule
+        case 2: {                                                // a star at each corner
+          const c = Math.floor(gA[i] * 4), [px, py] = gB[i] < 0.75 ? onPoly(starPoly, gC[i]) : onPoly(rosette, gC[i]);
+          x = corners[c][0] + (px * cr) / R; y = corners[c][1] + (py * cr) / R; u = cornerU[c]; z = gZ[i] * 0.05; break;
+        }
+        case 3: {                                                // a small diamond mid-side
+          const m = mids[Math.floor(gA[i] * 4)], a = Math.floor(gB[i] * 4) * (Math.PI / 2), b = a + Math.PI / 2, f = gC[i], d = cr * 0.9;
+          x = m[0] + (Math.cos(a) * (1 - f) + Math.cos(b) * f) * d; y = m[1] + (Math.sin(a) * (1 - f) + Math.sin(b) * f) * d; u = m[2]; break;
+        }
+        case 4: {                                                // gold dust just outside: no glint
+          const o = 0.04 + gA[i] * 0.26; [x, y] = edge(hw + o, hh + o, u);
+          x += (gB[i] - 0.5) * 0.1; y += (gC[i] - 0.5) * 0.1; z = gZ[i] * 0.4; u = -1; break;
+        }
+        default:                                                 // far away, around the whole screen
+          x = field[i * 3]; y = field[i * 3 + 1]; z = field[i * 3 + 2] - 4; u = -1;
       }
-      gilded.set([x, y, z], i * 3); gildU[i] = u;
+      gilded[i * 3] = x; gilded[i * 3 + 1] = y; gilded[i * 3 + 2] = z; gildU[i] = u;
     }
   }
 

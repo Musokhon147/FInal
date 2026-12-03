@@ -437,7 +437,17 @@
     "foundInAbstract": "In abstract",
     "searchHint": "Search titles, authors, keywords or the full text of articles",
     "description": "Description",
-    "viewOnSite": "View on site"
+    "viewOnSite": "View on site",
+    "bookContents": "Contents",
+    "bookFeatured": "Featured article",
+    "bookInIssue": "In this issue",
+    "bookNArticles": "articles",
+    "bookNPages": "pages",
+    "bookNAuthors": "authors",
+    "bookHint": "Scroll to open the issue",
+    "bookRead": "Read the article",
+    "bookAll": "All articles in this issue",
+    "bookMore": "and {n} more in the full issue"
   },
   "adm": {
     "stats": "Statistics",

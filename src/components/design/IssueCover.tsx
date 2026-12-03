@@ -1,12 +1,16 @@
 import { ViewTransition } from "react";
 
+/** The two colours of an issue's generated cover (background, pattern); the 3D book on the home page uses them too. */
+export function coverColors(number: number, volumeLabel: string, isSpecial: boolean): [string, string] {
+  const hues: [string, string][] = [["#0a1d5c", "#3cc8bb"], ["#123a63", "#e8b13a"], ["#0b2c4f", "#79dfd5"], ["#1b1f5e", "#e8b13a"]];
+  return isSpecial ? ["#2a1846", "#e8b13a"] : hues[(number + volumeLabel.length) % hues.length];
+}
+
 /** Generated tile-pattern cover for an issue, so the archive reads like a shelf. */
 export default function IssueCover({
   id, number, isSpecial, volumeLabel, topic, size = "md", coverUrl, hasPdf,
 }: { id: string; number: number; isSpecial: boolean; volumeLabel: string; topic?: string; size?: "md" | "lg"; coverUrl?: string | null; hasPdf?: boolean }) {
-  const hues: [string, string][] = [["#0a1d5c", "#3cc8bb"], ["#123a63", "#e8b13a"], ["#0b2c4f", "#79dfd5"], ["#1b1f5e", "#e8b13a"]];
-  const seed = number + volumeLabel.length;
-  const [bg, fg] = isSpecial ? ["#2a1846", "#e8b13a"] : hues[seed % hues.length];
+  const [bg, fg] = coverColors(number, volumeLabel, isSpecial);
   const pid = "p" + id.replace(/[^a-z0-9]/gi, "");
   const big = size === "lg";
   return (

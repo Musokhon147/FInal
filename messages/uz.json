@@ -437,7 +437,17 @@
     "foundInAbstract": "Annotatsiyada",
     "searchHint": "Sarlavha, muallif, kalit so'z yoki maqola matnidan izlang",
     "description": "Tavsif",
-    "viewOnSite": "Saytda ko'rish"
+    "viewOnSite": "Saytda ko'rish",
+    "bookContents": "Mundarija",
+    "bookFeatured": "Tanlangan maqola",
+    "bookInIssue": "Ushbu sonda",
+    "bookNArticles": "maqola",
+    "bookNPages": "sahifa",
+    "bookNAuthors": "muallif",
+    "bookHint": "Sonni ochish uchun pastga aylantiring",
+    "bookRead": "Maqolani o'qish",
+    "bookAll": "Ushbu sondagi barcha maqolalar",
+    "bookMore": "va yana {n} ta maqola to'liq sonda"
   },
   "adm": {
     "stats": "Statistika",
