@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "@/i18n/navigation";
-import type { SceneApi, SceneMode } from "@/lib/scene";
+import type { SceneApi, SceneMode, StoryAnchor, StoryKind } from "@/lib/scene";
 
 function modeFor(path: string): SceneMode {
   if (path === "/" || path === "") return "star";
@@ -12,7 +12,21 @@ function modeFor(path: string): SceneMode {
   return "field";
 }
 
-/** Full-screen WebGL canvas behind every page; the shape follows the route. */
+/**
+ * A page's scroll story: <section data-story="star|frame|steps|field">, with the element a figure
+ * gathers around marked data-story-target (frame) or data-story-slot (one per step).
+ */
+function storyOf(): StoryAnchor[] | null {
+  const els = [...document.querySelectorAll<HTMLElement>("[data-story]")];
+  if (!els.length) return null;
+  return els.map((el) => ({
+    el, kind: el.dataset.story as StoryKind,
+    target: el.querySelector("[data-story-target]"),
+    slots: [...el.querySelectorAll("[data-story-slot]")],
+  }));
+}
+
+/** Full-screen WebGL canvas behind every page; the shape follows the route, or the page's scroll story. */
 export default function SceneCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
   const api = useRef<SceneApi | null>(null);
@@ -33,6 +47,7 @@ export default function SceneCanvas() {
         api.current = s;
         s.setMode((document.querySelector("[data-scene]")?.getAttribute("data-scene") as SceneMode | null) || modeRef.current);
         s.setTheme(root.classList.contains("light"));
+        s.setStory(storyOf);
         ref.current.classList.add("is-ready");
       });
     };
@@ -79,7 +94,7 @@ export default function SceneCanvas() {
       }), { rootMargin: "-30% 0px -30% 0px" });
       document.querySelectorAll("[data-scene-zone]").forEach((el) => io!.observe(el));
     };
-    const id = requestAnimationFrame(() => { pick(); zones(); }); // after the new page has rendered
+    const id = requestAnimationFrame(() => { pick(); zones(); api.current?.setStory(storyOf); }); // after the new page has rendered
     return () => { cancelAnimationFrame(id); io?.disconnect(); };
   }, [pathname]);
 

@@ -50,8 +50,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <div className="-mt-10 space-y-6">
-      {/* hero — the particle star sits to the right on wide screens */}
-      <section className="relative isolate flex min-h-[calc(100vh-7rem)] items-center overflow-x-clip pb-16 pt-10">
+      {/* hero — the particle star sits to the right on wide screens; scrolling down turns it into the
+          figures of the sections below (data-story, see lib/scene.ts) */}
+      <section data-story="star" className="relative isolate flex min-h-[calc(100vh-7rem)] items-center overflow-x-clip pb-16 pt-10">
         <div data-parallax="0.18" className="absolute inset-0 -z-10"><HeroTiles /></div>
         <div data-parallax="-0.12" className="max-w-2xl">
           <FoldTitle text={tr(journal?.title, locale)} delay={0.3}
@@ -79,14 +80,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       )}
 
       {issue && (
-        <section data-reveal id="current" className="scroll-mt-24 py-12">
+        <section data-reveal data-story="frame" id="current" className="scroll-mt-24 py-12">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <Link href={`/issue/${issue.id}`} className="block w-full max-w-[220px] sm:max-w-[260px] lg:max-w-none">
+              <Link href={`/issue/${issue.id}`} data-story-target className="block w-full max-w-[220px] sm:max-w-[260px] lg:max-w-none">
                 <IssueCover id={issue.id} number={issue.number} isSpecial={issue.is_special} size="lg"
                   volumeLabel={vol ? t("archives.volume", { n: vol.number, year: vol.year }) : ""} topic={topicOf(articles)} />
               </Link>
-              <h2 data-scramble className="mt-6 text-2xl">{t("home.currentIssue")}</h2>
+              <h2 data-scramble className="mt-8 text-2xl">{t("home.currentIssue")}</h2>
               <p className="mt-2 text-sm text-slate-500">{issueLabel(t, issue as never)}<br />{formatDate(issue.published_at, locale)}</p>
               <Link href={`/issue/${issue.id}`} className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline">{t("home.viewIssue")}</Link>
             </div>
@@ -129,11 +130,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </dl>
       </section>
 
-      <section data-reveal data-scene-zone="split4" className="py-12">
+      <section data-reveal data-story="steps" className="py-12">
         <h2 data-scramble className="max-w-xl text-3xl leading-tight sm:text-4xl">{t("x.howTitle")}</h2>
         <ol className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200/50 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([h, p], i) => (
-            <li key={h} className="step bg-slate-50/50 p-7" style={{ transitionDelay: `${i * 140}ms` }}>
+            <li key={h} data-story-slot className="step bg-slate-50/50 p-7" style={{ transitionDelay: `${i * 140}ms` }}>
               <span className="step-num font-serif text-4xl font-light text-accent">{i + 1}</span>
               <h3 className="mt-6 text-lg">{h}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-500">{p}</p>
@@ -147,7 +148,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       {news.length > 0 && (
-        <section data-reveal className="py-12">
+        <section data-reveal data-story="field" className="py-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 data-scramble className="text-3xl sm:text-4xl">{t("x.news")}</h2>
             <Link href="/news" className="text-sm font-semibold text-brand-700 hover:underline">{t("x.allNews")}</Link>
