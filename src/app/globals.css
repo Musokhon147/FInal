@@ -426,13 +426,13 @@ main table { overflow-wrap: normal; }
     html:not(.fx-off) .book-stage:not(.book-still) { height: 300vh; }
     html:not(.fx-off) .book-stage:not(.book-still) .book-sticky { position: sticky; top: 0; height: 100svh; }
   }
-  .book-sticky { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.75rem; padding: 7rem 0 2rem; overflow: hidden; }
+  .book-sticky { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; padding: 6.5rem 0 1.5rem; overflow: hidden; }
   .book-intro { align-self: stretch; text-align: left; opacity: clamp(0.15, calc(1 - var(--open) * 0.85), 1); }
   .book-hint { opacity: calc(1 - var(--open) * 3); }
-  .book-scene { position: relative; width: 100%; display: flex; justify-content: center; perspective: 1800px; perspective-origin: 50% 35%; opacity: var(--enter); }
+  .book-scene { position: relative; width: 100%; display: flex; justify-content: center; perspective: 1800px; perspective-origin: 50% 45%; opacity: var(--enter); }
 
   .book3 {
-    --pw: min(300px, 70vw, calc((100svh - 330px) / 1.38)); --ph: calc(var(--pw) * 1.38);
+    --pw: min(300px, 70vw, calc((100svh - 400px) / 1.38)); --ph: calc(var(--pw) * 1.38);
     /* phones show one page at a time: the right-hand page in the middle; while the page turns the view
        follows it to the featured article on the left, then glides back to "in this issue" */
     --shift-closed: calc(var(--pw) * -0.5); --shift-open: calc(var(--pw) * (var(--flip) - var(--pan) - 0.5));

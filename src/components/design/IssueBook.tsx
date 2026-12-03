@@ -53,9 +53,9 @@ export default async function IssueBook({ issueId, number, isSpecial, volumeLabe
           {/* beside the closed book (on phones: above it); fades as the book opens */}
           <div className="book-intro">
             <p className="text-sm text-accent">{journalTitle}</p>
-            <h2 id="book-title" className="mt-3 font-serif text-4xl font-light leading-[1.05] sm:text-5xl">{t("home.currentIssue")}</h2>
-            <p className="mt-4 text-slate-600">{issueText}<br />{dateText}</p>
-            <p className="book-hint mt-8 text-sm text-slate-500">{t("x.bookHint")}</p>
+            <h2 id="book-title" className="mt-2 font-serif text-3xl font-light leading-[1.05] sm:text-4xl lg:mt-3 lg:text-5xl">{t("home.currentIssue")}</h2>
+            <p className="mt-2 text-sm text-slate-600 lg:mt-4 lg:text-base">{issueText}<br />{dateText}</p>
+            <p className="book-hint mt-4 text-sm text-slate-500 lg:mt-8">{t("x.bookHint")}</p>
           </div>
 
           <div className="book-scene">
