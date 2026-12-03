@@ -1,20 +1,35 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { IS_DEMO } from "@/lib/supabase/env";
-import type { AuthState } from "./actions";
+import { signInWithGoogle, type AuthState } from "./actions";
 import CheckEmail from "./CheckEmail";
 
 type Props = {
   mode: "login" | "register";
   action: (state: AuthState, formData: FormData) => Promise<AuthState>;
   next?: string;
-  notice?: "confirmed" | "expired";
+  notice?: "confirmed" | "expired" | "google";
+  /** "Continue with Google" is switched on in Supabase */
+  google?: boolean;
+  /** the journal's contact page, for "Forgot your password?" */
+  contactHref?: string;
 };
 
-export default function AuthForm({ mode, action, next, notice }: Props) {
+/** Shows a busy state while the browser is on its way to Google. */
+function GoogleSubmit({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button className="btn-secondary w-full" disabled={pending} aria-busy={pending}>
+      {pending ? "…" : label}
+    </button>
+  );
+}
+
+export default function AuthForm({ mode, action, next, notice, google, contactHref }: Props) {
   const t = useTranslations("auth");
   const td = useTranslations("demo");
   const [state, formAction, pending] = useActionState(action, undefined);
@@ -39,8 +54,19 @@ export default function AuthForm({ mode, action, next, notice }: Props) {
       <h1 className="mb-6 text-2xl">{mode === "login" ? t("loginTitle") : t("registerTitle")}</h1>
       {notice && !state && (
         <p className={`mb-5 rounded-xl px-4 py-3 text-sm ${notice === "confirmed" ? "bg-accent/15 text-accent" : "bg-red-500/10 text-red-400"}`} role="status">
-          {notice === "confirmed" ? `✓ ${t("confirmed")}` : t("linkExpired")}
+          {notice === "confirmed" ? `✓ ${t("confirmed")}` : notice === "google" ? t("googleFailed") : t("linkExpired")}
         </p>
+      )}
+      {google && (
+        <>
+          <form action={signInWithGoogle}>
+            {next && <input type="hidden" name="next" value={next} />}
+            <GoogleSubmit label={t("google")} />
+          </form>
+          <p className="my-5 flex items-center gap-3 text-xs text-slate-500" aria-hidden="true">
+            <span className="h-px flex-1 bg-slate-200" />{t("or")}<span className="h-px flex-1 bg-slate-200" />
+          </p>
+        </>
       )}
       {(
         <form action={formAction} className="space-y-4">
@@ -73,6 +99,17 @@ export default function AuthForm({ mode, action, next, notice }: Props) {
               autoComplete={mode === "login" ? "current-password" : "new-password"}
             />
             {mode === "register" && <p className="mt-1 text-xs text-slate-500">{t("passwordHint")}</p>}
+            {mode === "login" && (
+              <details className="mt-2 text-sm text-slate-600">
+                <summary className="cursor-pointer text-brand-600 underline-offset-2 hover:underline">{t("forgot")}</summary>
+                <p className="mt-2 leading-relaxed">
+                  {t.rich("forgotEditor", {
+                    link: (chunks) => contactHref ? <Link href={contactHref} className="text-brand-600 underline">{chunks}</Link> : chunks,
+                  })}
+                  {google && <> {t("forgotGoogle")}</>}
+                </p>
+              </details>
+            )}
           </div>
           {errorText && (
             <p className="text-sm text-red-400" role="alert">

@@ -74,7 +74,7 @@ export default async function Header() {
           <LanguageSwitcher />
           {user ? (
             <AccountMenu name={profile?.full_name || user.email || ""} staff={isStaff(profile)} logout={logout}
-              labels={{ account: t("pt.account"), dashboard: t("nav.dashboard"), admin: t("nav.admin"), logout: t("nav.logout") }} />
+              labels={{ account: t("pt.account"), dashboard: t("nav.dashboard"), settings: t("account.title"), admin: t("nav.admin"), logout: t("nav.logout") }} />
           ) : (
             <Link href="/login" className="navlink px-2 py-2.5 text-sm">{t("nav.login")}</Link>
           )}

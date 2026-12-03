@@ -120,7 +120,13 @@
     "wrongEmail": "Use a different email",
     "confirmed": "Your email is confirmed. Please log in.",
     "unconfirmed": "Your email is not confirmed yet. Click the link in the email we sent.",
-    "linkExpired": "The link has expired or was already used. Log in, or ask for a new email."
+    "linkExpired": "The link has expired or was already used. Log in, or ask for a new email.",
+    "google": "Continue with Google",
+    "or": "or",
+    "googleFailed": "Signing in with Google didn't finish. Please try again.",
+    "forgot": "Forgot your password?",
+    "forgotEditor": "Contact the journal's editor (see <link>Contact</link>). After checking who you are, they'll give you a temporary password, and the site will then ask you to choose a new one.",
+    "forgotGoogle": "If your account uses a Gmail address, you can also sign in with “Continue with Google”, no password needed."
   },
   "dashboard": {
     "title": "My account",
@@ -253,7 +259,16 @@
     "articleStatus_scheduled": "Scheduled",
     "articleStatus_published": "Published",
     "titleTranslations": "Title translations",
-    "abstractTranslations": "Abstract translations"
+    "abstractTranslations": "Abstract translations",
+    "tempPw": "Temporary password",
+    "tempPwConfirm": "Give {name} a new temporary password? Their current password will stop working. Do this only after checking it's really them (by phone or Telegram).",
+    "tempPwYes": "Yes, create it",
+    "tempPwFailed": "Couldn't set the password. Please try again.",
+    "tempPwDone": "Temporary password for {name}:",
+    "tempPwNext": "Tell it to them. When they log in, the site asks them to choose their own password. This also confirms their account if they never confirmed their email. The password is shown only once.",
+    "cancel": "Cancel",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "footer": {
     "license": "Content is licensed under CC BY 4.0 unless stated otherwise.",
@@ -815,5 +830,30 @@
     "zErr_nothing-ready": "Nothing to send: articles need a PDF and no DOI yet.",
     "zErr_not-zenodo": "Choose Zenodo in Settings first.",
     "st_noPdf": "Needs a PDF first"
+  },
+  "account": {
+    "title": "Account settings",
+    "forced": "You logged in with a temporary password. Choose your own password to continue.",
+    "changeTitle": "Change password",
+    "setTitle": "Set a password",
+    "signInWith": "You sign in with:",
+    "methodPassword": "email and password",
+    "setHint": "A password lets you also log in with your email address.",
+    "current": "Current password",
+    "forgotCurrent": "Forgot it? The journal's editor can give you a temporary password.",
+    "new": "New password",
+    "hint": "At least 8 characters",
+    "again": "Repeat the new password",
+    "save": "Save password",
+    "saved": "Password changed.",
+    "err_short": "The password must be at least 8 characters.",
+    "err_long": "The password is too long (72 characters at most).",
+    "err_mismatch": "The two new passwords don't match.",
+    "err_wrongCurrent": "The current password is wrong.",
+    "err_same": "The new password must be different from the old one.",
+    "err_weak": "This password is too easy to guess. Choose a longer one.",
+    "err_reauth": "For your safety, log out and log in again, then change your password.",
+    "err_failed": "Couldn't change the password. Please try again.",
+    "err_signedOut": "You're logged out. Log in again."
   }
 }

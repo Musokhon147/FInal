@@ -120,7 +120,13 @@
     "wrongEmail": "Boshqa email bilan ro'yxatdan o'tish",
     "confirmed": "Email tasdiqlandi. Endi tizimga kiring.",
     "unconfirmed": "Email hali tasdiqlanmagan. Pochtangizdagi havolani bosing.",
-    "linkExpired": "Havola eskirgan yoki allaqachon ishlatilgan. Qaytadan kiring yoki yangi xat so'rang."
+    "linkExpired": "Havola eskirgan yoki allaqachon ishlatilgan. Qaytadan kiring yoki yangi xat so'rang.",
+    "google": "Google orqali kirish",
+    "or": "yoki",
+    "googleFailed": "Google orqali kirish yakunlanmadi. Qaytadan urinib ko'ring.",
+    "forgot": "Parolni unutdingizmi?",
+    "forgotEditor": "Jurnal muharririga murojaat qiling (<link>Aloqa</link> sahifasiga qarang). Muharrir shaxsingizni tekshirib, vaqtinchalik parol beradi, so'ng sayt sizdan yangi parol o'rnatishni so'raydi.",
+    "forgotGoogle": "Agar hisobingiz Gmail manzilida bo'lsa, «Google orqali kirish» tugmasi bilan parolsiz ham kirishingiz mumkin."
   },
   "dashboard": {
     "title": "Shaxsiy kabinet",
@@ -253,7 +259,16 @@
     "articleStatus_scheduled": "Rejalashtirilgan",
     "articleStatus_published": "Nashr etilgan",
     "titleTranslations": "Sarlavha tarjimalari",
-    "abstractTranslations": "Annotatsiya tarjimalari"
+    "abstractTranslations": "Annotatsiya tarjimalari",
+    "tempPw": "Vaqtinchalik parol",
+    "tempPwConfirm": "{name} uchun yangi vaqtinchalik parol yaratilsinmi? Uning hozirgi paroli ishlamay qoladi. Buni faqat murojaat qilgan shaxs aynan u ekanini (telefon yoki Telegram orqali) tekshirgandan keyin qiling.",
+    "tempPwYes": "Ha, yaratish",
+    "tempPwFailed": "Parolni o'rnatib bo'lmadi. Qaytadan urinib ko'ring.",
+    "tempPwDone": "{name} uchun vaqtinchalik parol:",
+    "tempPwNext": "Uni foydalanuvchiga ayting. U tizimga kirganda sayt o'z parolini o'rnatishni so'raydi. Agar u emailini tasdiqlamagan bo'lsa, hisobi ham tasdiqlanadi. Parol faqat bir marta ko'rsatiladi.",
+    "cancel": "Bekor qilish",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi"
   },
   "footer": {
     "license": "Materiallar, agar boshqacha ko'rsatilmagan bo'lsa, CC BY 4.0 litsenziyasi ostida.",
@@ -815,5 +830,30 @@
     "zErr_nothing-ready": "Yuboradigan narsa yo‘q: maqolada PDF bo‘lishi va hali DOI bo‘lmasligi kerak.",
     "zErr_not-zenodo": "Avval Sozlamalarda Zenodo’ni tanlang.",
     "st_noPdf": "Avval PDF kerak"
+  },
+  "account": {
+    "title": "Hisob sozlamalari",
+    "forced": "Siz vaqtinchalik parol bilan kirdingiz. Davom etish uchun o'zingizning parolingizni o'rnating.",
+    "changeTitle": "Parolni o'zgartirish",
+    "setTitle": "Parol o'rnatish",
+    "signInWith": "Kirish usuli:",
+    "methodPassword": "email va parol",
+    "setHint": "Parol o'rnatsangiz, email manzilingiz orqali ham kira olasiz.",
+    "current": "Joriy parol",
+    "forgotCurrent": "Unutdingizmi? Jurnal muharriri sizga vaqtinchalik parol berishi mumkin.",
+    "new": "Yangi parol",
+    "hint": "Kamida 8 ta belgi",
+    "again": "Yangi parolni takrorlang",
+    "save": "Parolni saqlash",
+    "saved": "Parol o'zgartirildi.",
+    "err_short": "Parol kamida 8 ta belgidan iborat bo'lishi kerak.",
+    "err_long": "Parol juda uzun (ko'pi bilan 72 ta belgi).",
+    "err_mismatch": "Kiritilgan ikki yangi parol bir xil emas.",
+    "err_wrongCurrent": "Joriy parol noto'g'ri.",
+    "err_same": "Yangi parol eskisidan farq qilishi kerak.",
+    "err_weak": "Bu parolni topish juda oson. Uzunroq parol tanlang.",
+    "err_reauth": "Xavfsizlik uchun tizimdan chiqib, qayta kiring, so'ng parolni o'zgartiring.",
+    "err_failed": "Parolni o'zgartirib bo'lmadi. Qaytadan urinib ko'ring.",
+    "err_signedOut": "Siz tizimdan chiqqansiz. Qaytadan kiring."
   }
 }

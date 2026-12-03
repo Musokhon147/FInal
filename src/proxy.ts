@@ -6,7 +6,7 @@ import { IS_DEMO, SUPABASE_KEY, SUPABASE_URL } from "./lib/supabase/env";
 import { DEMO_COOKIE } from "./lib/demo/engine";
 
 const intl = createIntlMiddleware(routing);
-const PROTECTED = ["/dashboard", "/admin"];
+const PROTECTED = ["/dashboard", "/admin", "/account"];
 
 export async function proxy(request: NextRequest) {
   // 0. A confirmation link that landed on a normal page (e.g. "/?code=…" when Supabase falls back
@@ -35,6 +35,7 @@ export async function proxy(request: NextRequest) {
 
   // 2. Keep the Supabase session fresh (demo mode: just read the demo cookie)
   let user: unknown = null;
+  let tempPassword = false; // signed in with a temporary password the editor set
   if (IS_DEMO) {
     user = request.cookies.get(DEMO_COOKIE)?.value ?? null;
   } else {
@@ -54,6 +55,7 @@ export async function proxy(request: NextRequest) {
       data: { user: authUser },
     } = await supabase.auth.getUser();
     user = authUser;
+    tempPassword = !!authUser?.user_metadata?.temp_password;
   }
 
   // 3. Send signed-out visitors away from private areas
@@ -66,6 +68,14 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/login`;
     url.searchParams.set("next", request.nextUrl.pathname);
+    return NextResponse.redirect(url);
+  }
+
+  // 4. A temporary password works only until the person picks their own on the Account page
+  if (tempPassword && ["/dashboard", "/admin"].some((p) => path === p || path.startsWith(p + "/"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/account`;
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

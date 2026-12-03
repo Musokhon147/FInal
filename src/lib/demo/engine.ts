@@ -384,10 +384,22 @@ export function createDemoClient(t: Transport) {
   const currentUser = () => {
     const uid = t.getUid();
     const p = uid ? db().profiles.find((x: any) => x.id === uid) : null;
-    return p ? { id: p.id, email: p.email } : null;
+    return p ? demoUser(p) : null;
   };
+  // the parts of a Supabase user the site reads; temp_password mirrors the editor's "temporary password"
+  const demoUser = (p: any) => ({ id: p.id, email: p.email, user_metadata: { temp_password: !!p.temp_password }, identities: [{ provider: "email" }] });
   return {
     from: (table: string) => new QB(t, table),
+    // Supabase functions the site calls; demo mode imitates them on the sample data
+    functions: {
+      invoke: async (name: string, { body }: { body?: any } = {}) => {
+        if (name !== "admin-set-password") return { data: null, error: { message: "Unknown function" } };
+        const p = db().profiles.find((x: any) => x.id === body?.user_id);
+        if (!p) return { data: null, error: { message: "No such user" } };
+        p.temp_password = true;
+        return { data: { ok: true }, error: null };
+      },
+    },
     rpc: (name: string, args: any) => t.run({ kind: "rpc", name, args }),
     storage: {
       from: (bucket: string) => ({
@@ -404,7 +416,14 @@ export function createDemoClient(t: Transport) {
         const p = db().profiles.find((x: any) => x.email.toLowerCase() === String(email).toLowerCase());
         if (!p) return { data: { user: null, session: null }, error: { message: "Invalid login" } };
         t.setUid?.(p.id);
-        return { data: { user: { id: p.id, email: p.email }, session: {} }, error: null };
+        return { data: { user: demoUser(p), session: {} }, error: null };
+      },
+      updateUser: async ({ data }: { password?: string; data?: { temp_password?: unknown } }) => {
+        const uid = t.getUid();
+        const p = uid ? db().profiles.find((x: any) => x.id === uid) : null;
+        if (!p) return { data: { user: null }, error: { message: "Not signed in", code: "no_session" } };
+        if (data && "temp_password" in data) p.temp_password = !!data.temp_password;
+        return { data: { user: demoUser(p) }, error: null };
       },
       signUp: async ({ email, options }: { email: string; options?: { data?: any } }) => {
         const store = db();

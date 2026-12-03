@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 
-/** Signed-in menu in the header: my account, admin panel (staff) and log out, behind one button to keep the header compact. */
+/** Signed-in menu in the header: my account, account settings, admin panel (staff) and log out, behind one button to keep the header compact. */
 export default function AccountMenu({ name, labels, staff, logout }: {
   name: string; staff: boolean; logout: () => Promise<void>;
-  labels: { account: string; dashboard: string; admin: string; logout: string };
+  labels: { account: string; dashboard: string; settings: string; admin: string; logout: string };
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -35,6 +35,7 @@ export default function AccountMenu({ name, labels, staff, logout }: {
           <div className="min-w-56 rounded-xl border border-slate-200 bg-slate-50 p-1.5 shadow-2xl">
             <p className="truncate px-3 pb-2 pt-1.5 text-xs text-slate-500">{name}</p>
             <Link href="/dashboard" className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900">{labels.dashboard}</Link>
+            <Link href="/account" className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900">{labels.settings}</Link>
             {staff && <Link href="/admin" className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900">{labels.admin}</Link>}
             <form action={logout}>
               <button className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900">{labels.logout}</button>

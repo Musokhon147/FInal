@@ -1,5 +1,6 @@
 "use server";
 
+import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { sendJournalEmail } from "@/lib/email";
@@ -249,6 +250,27 @@ export async function updateUserRole(formData: FormData) {
     .eq("id", str(formData, "id"));
   if (error) throw new Error(error.message);
   done();
+}
+
+/** Easy to read out over the phone: no 0/o, 1/l/i look-alikes. Three groups of four, about 59 bits. */
+function readablePassword() {
+  const abc = "abcdefghjkmnpqrstuvwxyz23456789";
+  return Array.from({ length: 3 }, () => Array.from({ length: 4 }, () => abc[randomInt(abc.length)]).join("")).join("-");
+}
+
+/**
+ * Admin → Users → "Temporary password", for people who forgot theirs (the journal sends no emails for that).
+ * The admin checks who is asking (phone, Telegram), then reads this password out to them. Supabase's
+ * admin-set-password function applies it; the person is asked to choose their own at the next login.
+ */
+export async function setTempPassword(userId: string): Promise<{ password?: string; error?: string }> {
+  const { supabase, user, profile } = await staff();
+  if (profile?.role !== "admin") return { error: "forbidden" };
+  if (!/^[\w-]{1,64}$/.test(userId) || userId === user!.id) return { error: "bad" };
+  const password = readablePassword();
+  const { error } = await supabase.functions.invoke("admin-set-password", { body: { user_id: userId, password } });
+  if (error) return { error: "failed" };
+  return { password };
 }
 
 /* ---------- CMS pages ---------- */

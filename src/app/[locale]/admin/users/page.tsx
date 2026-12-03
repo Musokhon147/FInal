@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { formatDate } from "@/lib/i18n-field";
 import type { Profile } from "@/lib/types";
 import { updateUserRole } from "../actions";
+import TempPassword from "./TempPassword";
 
 export default async function AdminUsers({ params, searchParams }: PageProps<"/[locale]/admin/users">) {
   const locale = await initLocale(params);
@@ -27,7 +28,7 @@ export default async function AdminUsers({ params, searchParams }: PageProps<"/[
         <button className="btn-secondary">🔍</button>
       </form>
       <div className="overflow-x-auto">
-        <table className="table">
+        <table className="table table-stack">
           <thead><tr><th>Name</th><th>{t("role")}</th><th></th></tr></thead>
           <tbody>
             {users.map((u) => (
@@ -36,6 +37,7 @@ export default async function AdminUsers({ params, searchParams }: PageProps<"/[
                   <span className="font-medium">{u.full_name || "—"}</span>
                   <span className="block text-xs text-slate-500">{u.email} · {u.affiliation}</span>
                   <span className="block text-xs text-slate-400">{formatDate(u.created_at, locale)}</span>
+                  {u.id !== me?.id && <TempPassword id={u.id} name={u.full_name || u.email || ""} />}
                 </td>
                 <td colSpan={2}>
                   <form action={updateUserRole} className="flex flex-wrap items-center gap-3">

@@ -73,6 +73,7 @@ from pausing after a quiet week.
    - `supabase/migrations/20261121000000_doi_issn_indexing.sql` (DOI prefix and status, Crossref deposit log)
    - `supabase/migrations/20261121010000_scholar_readiness.sql` (Search Console code, PDF sizes for the Scholar check)
    - `supabase/migrations/20261125000000_zenodo_doi.sql` (DOI provider: Crossref or Zenodo)
+   - `supabase/migrations/20261203000000_google_sign_in.sql` (names and photos from "Continue with Google")
 3. **Environment variables**: in Vercel → Project → Settings → Environment Variables (or `.env.local` locally) set
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from Supabase → Project Settings → API,
    then redeploy. The demo banner disappears and the site uses the real database.
@@ -82,6 +83,25 @@ from pausing after a quiet week.
    ```sql
    update public.profiles set role = 'admin' where email = 'you@example.com';
    ```
+
+## Signing in and forgotten passwords
+
+The journal sends no emails for passwords, so there are two ways in that never need one:
+
+- **Continue with Google.** The button on the login and register pages appears by itself once Google is
+  switched on in Supabase. To set it up:
+  1. Google Cloud Console → APIs & Services → OAuth consent screen: app name, support email, then **Publish app**.
+  2. Credentials → Create credentials → OAuth client ID → *Web application*. Authorized redirect URI:
+     `https://<project-ref>.supabase.co/auth/v1/callback`.
+  3. Supabase → Authentication → Sign In / Providers → Google: turn on, paste the Client ID and Client secret, save.
+  4. Supabase → Authentication → URL Configuration: Site URL = your site, and `https://YOUR-DOMAIN/**` in Redirect URLs.
+- **Temporary password from the editor.** Admin → Users → *Temporary password* (admins only). The admin checks
+  who is asking, reads the password out to them, and at their next login the site asks them to choose their own
+  on the Account page. It also confirms an account whose email was never confirmed. This runs in the Supabase
+  function `supabase/functions/admin-set-password` (deploy it with JWT verification off; it checks the caller
+  itself), so the website does not need the service key. Each use is written to the change log.
+
+Everyone can change their password on the Account page (header menu → Account settings).
 
 ## Roles
 | Role | Can do |
