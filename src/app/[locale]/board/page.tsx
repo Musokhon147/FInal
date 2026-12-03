@@ -49,7 +49,7 @@ export default async function BoardPage({ params }: PageProps<"/[locale]/board">
   const points = Object.values(byCountry).sort((a, b) => b.count - a.count);
   const grp = (k: BoardMember["position_type"]) => list.filter((m) => (m.position_type || "member") === k);
   const person = (m: BoardMember) => (
-    <li key={m.id} className="card flex items-center gap-4 p-5 transition duration-300 hover:-translate-y-1 hover:border-brand-600/60">
+    <li key={m.id} data-depth="flip" className="card flex items-center gap-4 p-5 transition duration-300 hover:-translate-y-1 hover:border-brand-600/60">
       <Avatar m={m} size={60} locale={locale} />
       <div>
         <p className="font-semibold text-slate-900">{tr(m.full_name, locale)}</p>

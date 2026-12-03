@@ -88,7 +88,7 @@ export default async function ArchivesPage({ params, searchParams }: PageProps<"
                 const vol = i.volumes ? t("volume", { n: i.volumes.number, year: i.volumes.year }) : "";
                 const name = tr(i.title, locale) || (i.is_special ? `${t("special")} ${i.number}` : t("issue", { n: i.number }));
                 return (
-                  <li key={i.id}>
+                  <li key={i.id} data-depth="fan">
                     <Link href={`/issue/${i.id}`} className="group block">
                       <IssueCover id={i.id} number={i.number} isSpecial={i.is_special} volumeLabel={scopeOf(active) ? tr(i.conferences?.title ?? {}, locale) : vol}
                         topic={topicOf(i.articles ?? [])} coverUrl={i.cover_url} hasPdf={!!i.pdf_path} />

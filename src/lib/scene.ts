@@ -3,7 +3,8 @@
  * home → eight-pointed Samarkand star · articles/pages → open book · archive/issues → stack
  * board → globe · everything else → slow starfield. The cursor pushes particles aside.
  *
- * Pages with a scroll story (the home page) mark their sections with data-story; scrolling then
+ * On every page a deep tunnel of stars streams toward the viewer while scrolling down (back while
+ * scrolling up). Pages with a scroll story (the home page) mark their sections with data-story; scrolling then
  * moves the particles from one figure to the next: the star → a gilded frame around the current
  * issue → one small star on each "how to publish" step → a calm field of stars.
  */
@@ -239,6 +240,44 @@ export function createScene(canvas: HTMLCanvasElement): SceneApi {
   const lineMat = new THREE.LineBasicMaterial({ color: 0x3cc8bb, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   group.add(new THREE.LineSegments(lineGeo, lineMat));
 
+  /* ---------- flight: a deep tunnel of stars that streams past as the page scrolls (every page) */
+  const M = small ? 350 : 900, DEPTH = 42, NEAR = camera.position.z - 0.6;
+  const fpos = new Float32Array(M * 3), fsize = new Float32Array(M);
+  for (let i = 0; i < M; i++) {
+    let x = 0, y = 0;
+    do { x = rand(-14, 14); y = rand(-9, 9); } while (Math.abs(x) < 3.2 && Math.abs(y) < 2.2); // keep the middle clear for reading
+    fpos.set([x, y, rand(NEAR - DEPTH, NEAR)], i * 3); fsize[i] = rand(0.9, 2.4);
+  }
+  const fgeo = new THREE.BufferGeometry();
+  fgeo.setAttribute("position", new THREE.BufferAttribute(fpos, 3));
+  fgeo.setAttribute("size", new THREE.BufferAttribute(fsize, 1));
+  const fmat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uPR: { value: renderer.getPixelRatio() }, uColor: { value: new THREE.Color("#f6f2e7") }, uOpacity: { value: 0.5 }, uBoost: { value: 0 } },
+    // far stars fade in, near ones grow and fade out just before they pass the viewer
+    vertexShader: `attribute float size; uniform float uPR; uniform float uBoost; varying float vA;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); float d = -mv.z;
+        vA = smoothstep(0.4, 2.6, d) * (1.0 - smoothstep(18.0, ${(DEPTH - 2).toFixed(1)}, d));
+        gl_PointSize = size * uPR * (34.0 / d) * (1.0 + uBoost); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vA;
+      void main(){ float r = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(uColor, a * a * vA * uOpacity); }`,
+  });
+  scene.add(new THREE.Points(fgeo, fmat));
+  let flySpeed = 0, lastFlyY = window.scrollY;
+  /** Moves the tunnel: forward while scrolling down, back while scrolling up, always a slow drift. */
+  function fly(dt: number) {
+    const dy = window.scrollY - lastFlyY; lastFlyY = window.scrollY;
+    flySpeed += (dy - flySpeed) * 0.18;
+    const step = flySpeed * 0.0065 + dt * 0.12;
+    for (let i = 0; i < M; i++) {
+      const j = i * 3 + 2;
+      fpos[j] += step;
+      if (fpos[j] > NEAR) fpos[j] -= DEPTH; else if (fpos[j] < NEAR - DEPTH) fpos[j] += DEPTH;
+    }
+    fgeo.attributes.position.needsUpdate = true;
+    fmat.uniforms.uBoost.value += (Math.min(Math.abs(flySpeed) / 60, 0.8) - fmat.uniforms.uBoost.value) * 0.1; // faster scrolling, bigger stars
+  }
+
   /* ---------- theme */
   let light = false, themeMix = 1; // 0..1 progress of a colour change
   const goalColors = new Float32Array(N * 3), fromColors = new Float32Array(N * 3);
@@ -251,6 +290,8 @@ export function createScene(canvas: HTMLCanvasElement): SceneApi {
     themeMix = instant || reduce ? 1 : 0;
     if (themeMix === 1) { colors.set(goalColors); geo.attributes.color.needsUpdate = true; }
     mat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+    fmat.blending = mat.blending; fmat.uniforms.uColor.value.set(isLight ? p.lapis : p.ivory);
+    fmat.uniforms.uOpacity.value = isLight ? 0.42 : 0.7; fmat.needsUpdate = true;
     lineMat.blending = mat.blending; lineMat.color.set(p.turq);
     mat.needsUpdate = true; lineMat.needsUpdate = true;
   }
@@ -487,6 +528,7 @@ export function createScene(canvas: HTMLCanvasElement): SceneApi {
     if (small && !reduce) { skip = !skip; if (skip) { raf = requestAnimationFrame(frame); return; } } // 30 fps on weaker devices
     const dt = Math.min(clock.getDelta(), 0.1);
     T += dt; const t = T;
+    if (!reduce) fly(dt);
     if (!reduce && storyFrame(dt, t)) {
       blendTheme(dt);
       renderer.render(scene, camera);
@@ -555,7 +597,7 @@ export function createScene(canvas: HTMLCanvasElement): SceneApi {
       window.removeEventListener("pointermove", onMove); document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("scroll", onScroll); document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", layoutGroup);
-      geo.dispose(); lineGeo.dispose(); mat.dispose(); lineMat.dispose(); renderer.dispose();
+      geo.dispose(); lineGeo.dispose(); mat.dispose(); lineMat.dispose(); fgeo.dispose(); fmat.dispose(); renderer.dispose();
     },
   };
 }

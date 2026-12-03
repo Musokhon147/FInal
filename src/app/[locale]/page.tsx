@@ -121,7 +121,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <h2 data-scramble className="text-3xl sm:text-4xl">{t("x.numbersTitle")}</h2>
         <dl className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {figures.map(([n, suf, label]) => (
-            <div key={label} className="border-t border-slate-200 pt-5">
+            <div key={label} data-depth="pop" className="border-t border-slate-200 pt-5">
               <dt className="sr-only">{label}</dt>
               <dd className="font-serif text-5xl font-light tabular-nums text-slate-900"><span data-count={n}>{n}</span>{suf}</dd>
               <dd className="mt-2 text-sm text-slate-500">{label}</dd>
@@ -134,7 +134,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <h2 data-scramble className="max-w-xl text-3xl leading-tight sm:text-4xl">{t("x.howTitle")}</h2>
         <ol className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200/50 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([h, p], i) => (
-            <li key={h} data-story-slot className="step bg-slate-50/50 p-7" style={{ transitionDelay: `${i * 140}ms` }}>
+            <li key={h} data-story-slot data-depth="flip" className="step bg-slate-50/50 p-7" style={{ transitionDelay: `${i * 140}ms` }}>
               <span className="step-num font-serif text-4xl font-light text-accent">{i + 1}</span>
               <h3 className="mt-6 text-lg">{h}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-500">{p}</p>

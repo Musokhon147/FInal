@@ -348,3 +348,69 @@ main table { overflow-wrap: normal; }
     .table-stack td[data-label]::before { content: attr(data-label) ":"; margin-right: 0.5rem; font-size: 0.75rem; color: rgb(var(--s500)); }
   }
 }
+
+/*
+ * 3D scroll: content arrives from depth and tips back as it leaves.
+ * Depth.tsx marks the blocks of each page with data-depth-on="<kind>". The browser animates two numbers
+ * by scroll position — --di (1 → 0 while the block comes up from the bottom edge) and --do (0 → 1 while
+ * it goes out at the top) — and one transform turns them into motion, so scrolling back reverses it.
+ * The transform is an ordinary declaration: a hover tilt (inline style) still takes over while hovered.
+ * The middle of the screen stays flat; the 3D happens at the edges.
+ */
+@property --di { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --do { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes depth-in { from { --di: 1; animation-timing-function: cubic-bezier(0.25, 0.7, 0.3, 1); } to { --di: 0; } }
+@keyframes depth-out { from { --do: 0; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } to { --do: 1; } }
+@keyframes depth-intro { from { --di: 1; } to { --di: 0; } }
+@layer components {
+  [data-depth-on] {
+    /* the start (in) and end (out) of the move; each kind changes some of these */
+    --dx: 0px; --dy: 90px; --dz: -420px; --drx: 28deg; --dry: 0deg; --ds: 0; --dio: 1;
+    --ey: -40px; --ez: -260px; --erx: -18deg; --eo: 0.75;
+    --din: min(300px, 38vh); --dout: min(240px, 30vh);
+    transform-origin: 50% 0;
+  }
+  /* headings lie flat and stand up */
+  [data-depth-on="head"] { --dy: 20px; --dz: -80px; --drx: 80deg; transform-origin: 50% 100%; }
+  /* page titles come forward from far away */
+  [data-depth-on="title"] { --dy: 30px; --dz: -700px; --drx: -24deg; --ds: 0.1; transform-origin: 50% 100%; }
+  /* article text: a short, gentle rise, and nothing at the top, so reading stays calm */
+  [data-depth-on="text"] { --dy: 26px; --dz: -90px; --drx: 12deg; --din: min(170px, 24vh); --ey: 0px; --ez: 0px; --erx: 0deg; --eo: 0; }
+  /* covers fan out from the middle of the row (--side: -1 left … 1 right) */
+  [data-depth-on="fan"] { --dx: calc(var(--side, 0) * -140px); --dry: calc(var(--side, 0) * 52deg); --dz: -420px; --drx: 10deg; --dy: 40px; transform-origin: 50% 50%; }
+  /* cards turn in like a page */
+  [data-depth-on="flip"] { --dry: -88deg; --drx: 0deg; --dz: -140px; --dy: 24px; transform-origin: 0 50%; }
+  /* numbers jump forward */
+  [data-depth-on="pop"] { --ds: 0.5; --dz: -520px; --drx: 32deg; --dy: 50px; transform-origin: 50% 50%; }
+  /* already on screen when the page opened, or too near the end of the page to come all the way in */
+  [data-depth-on][data-depth-static=""] { --dio: 0; --dx: 0px; --dy: 0px; --dz: 0px; --drx: 0deg; --dry: 0deg; --ds: 0; }
+  /* too near the top of the page to ever leave */
+  [data-depth-on][data-depth-noexit] { --ey: 0px; --ez: 0px; --erx: 0deg; --eo: 0; }
+
+  @supports (animation-timeline: view()) {
+    html:not(.fx-off) [data-depth-on] {
+      transform: perspective(1200px)
+        translate3d(calc(var(--di) * var(--dx)), calc(var(--di) * var(--dy) + var(--do) * var(--ey)), calc(var(--di) * var(--dz) + var(--do) * var(--ez)))
+        rotateX(calc(var(--di) * var(--drx) + var(--do) * var(--erx))) rotateY(calc(var(--di) * var(--dry))) scale(calc(1 - var(--di) * var(--ds)));
+      opacity: calc(1 - var(--di) * var(--dio) - var(--do) * var(--eo));
+      animation: depth-in 1ms linear both, depth-out 1ms linear both;
+      animation-timeline: view(), view();
+      animation-range: cover 0px cover var(--din), cover calc(100% - var(--dout)) cover 100%;
+    }
+    /* after moving to another page: what is on screen flies in, one after another */
+    html:not(.fx-off) [data-depth-on][data-depth-static="intro"] {
+      animation: depth-intro 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) both, depth-out 1ms linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, cover calc(100% - var(--dout)) cover 100%;
+    }
+    /* the older one-time fold-in gives way to the scroll-driven depth */
+    html:not(.fx-off) [data-reveal] { opacity: 1; transform: none; transition: none; }
+    html:not(.fx-off) .step { transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-depth-on] { animation: none !important; transform: none !important; opacity: 1 !important; }
+}
+@media print {
+  [data-depth-on] { animation: none !important; transform: none !important; opacity: 1 !important; }
+}

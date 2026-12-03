@@ -7,6 +7,7 @@ import { IS_DEMO } from "@/lib/supabase/env";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SceneCanvas from "@/components/fx/SceneCanvas";
+import Depth from "@/components/fx/Depth";
 import Effects from "@/components/fx/Effects";
 import NavProgress from "@/components/fx/NavProgress";
 import ClickSparks from "@/components/fx/ClickSparks";
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <Delight />
           <ShootingStars />
           <Effects />
+          <Depth />
           <div className="relative z-10 flex min-h-screen flex-col">
             {IS_DEMO && (
               <div className="border-b border-accent/20 bg-accent/10 px-4 py-1.5 text-center text-xs text-accent print:hidden">{td("banner")}</div>
