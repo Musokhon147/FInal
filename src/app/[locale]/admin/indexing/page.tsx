@@ -6,6 +6,7 @@ import { getJournal } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { crossrefConfigured, crossrefTest } from "@/lib/crossref";
 import { zenodoConfigured, zenodoSandbox } from "@/lib/zenodo";
+import ZenodoQueue from "./ZenodoQueue";
 import ZenodoActions from "./ZenodoActions";
 import { isDoi, isDoiPrefix, isIssn } from "@/lib/identifiers";
 import CopyField from "./CopyField";
@@ -18,7 +19,7 @@ type Row = {
 type Problem = "noAbstract" | "noAuthors" | "noPdf" | "bigPdf" | "dupTitle";
 const PDF_LIMIT = 5 * 1024 * 1024;
 type Dep = { id: number; file_name: string; article_ids: string[]; test: boolean; status: string; success: number; failure: number; message: string | null; created_at: string };
-type RowState = "noDoi" | "noPdf" | "bad" | "other" | "none" | "queued" | "registered" | "failed";
+type RowState = "noDoi" | "noPdf" | "bad" | "other" | "none" | "queued" | "zqueued" | "registered" | "failed";
 
 function Pill({ ok, partly, children }: { ok: boolean; partly?: boolean; children: React.ReactNode }) {
   const cls = ok ? "bg-accent/15 text-accent" : partly ? "bg-brand-600/15 text-brand-700" : "bg-slate-200 text-slate-600";
@@ -85,6 +86,7 @@ export default async function IndexingPage({ params }: PageProps<"/[locale]/admi
   const state = (r: Row): RowState => {
     if (provider === "zenodo") {
       if (r.doi_status === "failed") return "failed";
+      if (r.doi_status === "queued" && !r.doi) return "zqueued"; // in line to be sent to Zenodo
       if (!r.doi) return r.pdf_path ? "none" : "noPdf";
       if (!isDoi(r.doi)) return "bad";
       return r.zenodo_id ? "registered" : "other";
@@ -102,7 +104,7 @@ export default async function IndexingPage({ params }: PageProps<"/[locale]/admi
   const fmt = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : locale === "en" ? "en-GB" : "uz-Latn-UZ", { dateStyle: "short", timeStyle: "short" });
   const stCls: Record<RowState, string> = {
     noDoi: "text-slate-500", noPdf: "text-slate-500", bad: "text-red-400", other: "text-slate-500", none: "text-slate-600",
-    queued: "text-brand-700", registered: "text-accent", failed: "text-red-400",
+    queued: "text-brand-700", zqueued: "text-brand-700", registered: "text-accent", failed: "text-red-400",
   };
 
   return (
@@ -267,7 +269,10 @@ export default async function IndexingPage({ params }: PageProps<"/[locale]/admi
         {rows.length > 0 && (
           <>
             {provider === "zenodo"
-              ? <ZenodoActions ready={(counts.none ?? 0) + (counts.failed ?? 0)} needPdf={counts.noPdf ?? 0} connected={zOn} />
+              ? <>
+                  <ZenodoQueue queued={zOn ? counts.zqueued ?? 0 : 0} />
+                  <ZenodoActions ready={(counts.none ?? 0) + (counts.failed ?? 0)} needPdf={counts.noPdf ?? 0} connected={zOn} />
+                </>
               : provider === "crossref" && (
                 <DoiActions withoutDoi={prefix ? counts.noDoi ?? 0 : 0} waiting={(counts.none ?? 0) + (counts.failed ?? 0)} withDoi={own}
                   prefix={!!prefix} connected={connected} openFiles={deposits.filter((d) => d.status === "submitted").length} />

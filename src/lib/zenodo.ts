@@ -85,15 +85,24 @@ export function zenodoNotReady(a: Pick<ZArticle, "status" | "pdf_path" | "doi" |
   return "";
 }
 
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
 async function api(path: string, init: RequestInit & { json?: unknown } = {}) {
   const { json, ...rest } = init;
-  const r = await fetch(path.startsWith("http") ? path : `${base()}/api${path}`, {
-    ...rest,
-    headers: { Authorization: `Bearer ${process.env.ZENODO_TOKEN}`, ...(json !== undefined ? { "Content-Type": "application/json" } : {}), ...(rest.headers ?? {}) },
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-    signal: AbortSignal.timeout(60_000),
-    cache: "no-store",
-  });
+  let r: Response;
+  for (let attempt = 0; ; attempt++) {
+    r = await fetch(path.startsWith("http") ? path : `${base()}/api${path}`, {
+      ...rest,
+      headers: { Authorization: `Bearer ${process.env.ZENODO_TOKEN}`, ...(json !== undefined ? { "Content-Type": "application/json" } : {}), ...(rest.headers ?? {}) },
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+      signal: AbortSignal.timeout(60_000),
+      cache: "no-store",
+    });
+    // too many requests: wait as long as Zenodo asks (within reason) and try again, up to three times
+    if (r.status !== 429 || attempt >= 3) break;
+    const wait = Number(r.headers.get("retry-after"));
+    await sleep(Math.min(Number.isFinite(wait) && wait > 0 ? wait : 10 + attempt * 5, 30) * 1000);
+  }
   const text = await r.text();
   let body: any = null;
   try { body = text ? JSON.parse(text) : null; } catch { body = { message: text.slice(0, 300) }; }
@@ -158,4 +167,92 @@ export async function registerZenodo(db: Db, articleIds: string[]): Promise<Zeno
     if (r.ok) sent++; else { failed++; lastError = r.error; }
   }
   return { sent, failed, skipped: articleIds.length - ready.length, ...(failed && !sent ? { error: lastError } : {}) };
+}
+
+/* ---------- the queue: bulk imports and the Indexing button ---------- */
+
+/** The journal's DOI provider is Zenodo and the token is set. auto: new articles get DOIs by themselves. */
+export async function zenodoInUse(db: Db): Promise<{ on: boolean; auto: boolean }> {
+  if (!zenodoConfigured()) return { on: false, auto: false };
+  const { data: j } = await db.from("journals").select("doi_provider, doi_auto").eq("is_active", true).order("sort_order").limit(1).maybeSingle();
+  const on = j?.doi_provider === "zenodo";
+  return { on, auto: on && j?.doi_auto !== false };
+}
+
+/**
+ * Puts the ready ones among `articleIds` in line for a Zenodo DOI: published, with a PDF, and no
+ * DOI yet (or a failed try). Returns how many are now waiting. drainZenodoQueue sends them.
+ */
+export async function queueZenodo(db: Db, articleIds: string[]): Promise<number> {
+  let n = 0;
+  for (let i = 0; i < articleIds.length; i += 100) {
+    const { data } = await db.from("articles").select("id, status, pdf_path, doi, zenodo_id, doi_status").in("id", articleIds.slice(i, i + 100));
+    const ids = ((data ?? []) as Pick<ZArticle, "id" | "status" | "pdf_path" | "doi" | "zenodo_id" | "doi_status">[])
+      .filter((a) => a.status === "published" && a.pdf_path && (!a.doi || a.doi_status === "failed") && a.doi_status !== "queued")
+      .map((a) => a.id);
+    if (!ids.length) continue;
+    const { data: done } = await db.from("articles").update({ doi_status: "queued", doi_message: null }).in("id", ids).select("id");
+    n += done?.length ?? 0;
+  }
+  return n;
+}
+
+/** How many articles wait for a Zenodo DOI, and whether a run is sending them right now. */
+export async function zenodoQueueState(db: Db): Promise<{ queued: number; busy: boolean }> {
+  const [{ count }, { data: j }] = await Promise.all([
+    db.from("articles").select("id", { count: "exact", head: true }).eq("doi_status", "queued").is("doi", null),
+    db.from("journals").select("doi_queue_until").eq("is_active", true).order("sort_order").limit(1).maybeSingle(),
+  ]);
+  const until = j?.doi_queue_until ? Date.parse(j.doi_queue_until as string) : 0;
+  return { queued: count ?? 0, busy: until > Date.now() };
+}
+
+/**
+ * Sends the queued articles to Zenodo one at a time, for at most `budgetMs` (a server request may
+ * run five minutes). Only one run at a time across the whole site: a short lock on the journal row
+ * (doi_queue_until), so Zenodo is never sent several articles at once and no article can end up
+ * with two records. busy: another run holds the lock and takes care of the queue. Whatever is left
+ * when the time is up waits for the next run (the next import, opening Admin → Indexing, the button,
+ * or the daily job).
+ */
+export async function drainZenodoQueue(db: Db, budgetMs = 230_000): Promise<{ sent: number; failed: number; left: number; busy?: boolean; error?: string }> {
+  if (!zenodoConfigured()) return { sent: 0, failed: 0, left: 0, error: "not-configured" };
+  const started = Date.now();
+  const { data: j } = await db.from("journals").select(JOURNAL_SELECT).eq("is_active", true).order("sort_order").limit(1).maybeSingle();
+  const journal = j as (DepositJournal & { id: string }) | null;
+  if (!journal) return { sent: 0, failed: 0, left: 0, error: "no-journal" };
+
+  // take the lock, unless another run holds it (a run that was cut off lets go when its time runs out)
+  const now = new Date();
+  const { data: got } = await db.from("journals")
+    .update({ doi_queue_until: new Date(now.getTime() + budgetMs + 90_000).toISOString() })
+    .eq("id", journal.id)
+    .or(`doi_queue_until.is.null,doi_queue_until.lt."${now.toISOString()}"`)
+    .select("id");
+  if (!got?.length) return { sent: 0, failed: 0, left: (await zenodoQueueState(db)).queued, busy: true };
+
+  let sent = 0, failed = 0;
+  const tried = new Set<string>();
+  try {
+    while (Date.now() - started < budgetMs) {
+      let q = db.from("articles").select(`${DEPOSIT_SELECT}, keywords, pdf_path, zenodo_id, doi_status`)
+        .eq("doi_status", "queued").is("doi", null).order("published_at", { ascending: true }).limit(1);
+      if (tried.size) q = q.not("id", "in", `(${[...tried].join(",")})`);
+      const { data } = await q;
+      const a = (data?.[0] ?? null) as unknown as ZArticle | null;
+      if (!a) break;
+      tried.add(a.id);
+      if (zenodoNotReady(a) || (a.doi && a.zenodo_id)) {
+        // no longer waiting: unpublished, PDF removed, or it got its DOI another way meanwhile
+        await db.from("articles").update({ doi_status: a.doi && a.zenodo_id ? "registered" : "none" }).eq("id", a.id);
+        continue;
+      }
+      const r = await depositOne(db, journal, a);
+      if (r.ok) sent++; else failed++;
+      await sleep(600); // a breath between articles
+    }
+  } finally {
+    await db.from("journals").update({ doi_queue_until: null }).eq("id", journal.id);
+  }
+  return { sent, failed, left: (await zenodoQueueState(db)).queued };
 }

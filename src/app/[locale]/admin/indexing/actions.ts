@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getSession, isStaff } from "@/lib/auth";
 import { assignDois, checkDeposits, crossrefConfigured, registerDois } from "@/lib/crossref";
-import { registerZenodo, zenodoConfigured } from "@/lib/zenodo";
+import { drainZenodoQueue, queueZenodo, zenodoConfigured, zenodoInUse, zenodoQueueState } from "@/lib/zenodo";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isDoi } from "@/lib/identifiers";
 
 async function staff() {
@@ -50,19 +52,39 @@ export async function sendToCrossref(mode: "waiting" | "all" | string[] = "waiti
   return error && !sent ? { error } : { sent };
 }
 
-/** "Get DOIs from Zenodo": every published article with a PDF and no DOI yet (or a failed try). */
+/**
+ * "Get DOIs from Zenodo": puts every published article with a PDF and no DOI yet (or a failed try)
+ * in line and sends them now, one at a time, through the same queue as bulk imports. busy: a run
+ * is already sending them in the background; left: still waiting when this request's time was up.
+ */
 export async function sendToZenodo() {
   const { supabase } = await staff();
   const { data: j } = await supabase.from("journals").select("doi_provider").eq("is_active", true).order("sort_order").limit(1).maybeSingle();
-  if (j?.doi_provider !== "zenodo") return { error: "not-zenodo" as const, sent: 0, failed: 0 };
-  if (!zenodoConfigured()) return { error: "not-configured" as const, sent: 0, failed: 0 };
+  if (j?.doi_provider !== "zenodo") return { error: "not-zenodo" as const, sent: 0, failed: 0, left: 0 };
+  if (!zenodoConfigured()) return { error: "not-configured" as const, sent: 0, failed: 0, left: 0 };
   const { data } = await supabase.from("articles").select("id, doi, doi_status, pdf_path").eq("status", "published").limit(5000);
   const ids = ((data ?? []) as { id: string; doi: string | null; doi_status: string; pdf_path: string | null }[])
     .filter((a) => a.pdf_path && (!a.doi || a.doi_status === "failed")).map((a) => a.id);
-  if (!ids.length) return { error: "nothing-ready" as const, sent: 0, failed: 0 };
-  const r = await registerZenodo(supabase, ids);
+  await queueZenodo(supabase, ids);
+  if (!(await zenodoQueueState(supabase)).queued) return { error: "nothing-ready" as const, sent: 0, failed: 0, left: 0 };
+  const r = await drainZenodoQueue(createAdminClient() ?? supabase, 200_000);
   done();
-  return r;
+  if (r.busy) return { error: "busy" as const, sent: 0, failed: 0, left: r.left };
+  return { sent: r.sent, failed: r.failed, left: r.left };
+}
+
+/**
+ * While Admin → Indexing is open with articles waiting for a Zenodo DOI, the page calls this every few
+ * seconds: if no run is sending them (one was cut off at its time limit, say), it starts one in the
+ * background. Returns how many are still waiting.
+ */
+export async function continueZenodoQueue() {
+  const { supabase } = await staff();
+  const state = await zenodoQueueState(supabase);
+  if (state.queued && !state.busy && (await zenodoInUse(supabase)).on) {
+    after(() => drainZenodoQueue(createAdminClient() ?? supabase).then(() => undefined, () => undefined));
+  }
+  return state;
 }
 
 /** Asks Crossref for the results of files still waiting. */

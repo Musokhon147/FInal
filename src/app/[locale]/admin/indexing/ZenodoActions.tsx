@@ -16,11 +16,13 @@ export default function ZenodoActions({ ready, needPdf, connected }: { ready: nu
     setMsg(null);
     try {
       const r = await sendToZenodo();
-      if (r.error && !r.sent) {
+      if (r.error === "busy") {
+        setMsg({ ok: true, text: t("zBusy") }); // a background run is already sending them
+      } else if (r.error && !r.sent) {
         const known = ["not-configured", "nothing-ready", "not-zenodo"].includes(r.error);
         setMsg({ ok: false, text: known ? t(`zErr_${r.error}` as "zErr_not-configured") : `${t("zErr")} ${r.error}` });
       } else {
-        setMsg({ ok: !r.failed, text: [t("zRes", { count: r.sent ?? 0 }), r.failed ? t("zResFail", { count: r.failed }) : ""].filter(Boolean).join(" ") });
+        setMsg({ ok: !r.failed, text: [t("zRes", { count: r.sent ?? 0 }), r.failed ? t("zResFail", { count: r.failed }) : "", r.left ? t("zLeft", { count: r.left }) : ""].filter(Boolean).join(" ") });
       }
       router.refresh();
     } catch {

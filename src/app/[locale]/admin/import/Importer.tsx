@@ -25,7 +25,7 @@ export default function Importer({ volumes }: { volumes: { number: number; year:
   const [pdfs, setPdfs] = useState<File[]>([]);
   const [skipDoi, setSkipDoi] = useState(true);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [result, setResult] = useState<{ added: number; skipped: number } | null>(null);
+  const [result, setResult] = useState<{ added: number; skipped: number; queued: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const downloadTemplate = () => {
@@ -77,7 +77,7 @@ export default function Importer({ volumes }: { volumes: { number: number; year:
 
   const run = async () => {
     setError(null); setResult(null);
-    const total = ok.length, sum = { added: 0, skipped: 0 };
+    const total = ok.length, sum = { added: 0, skipped: 0, queued: 0 };
     setProgress({ done: 0, total });
     try {
       for (let i = 0; i < ok.length; i += 10) {
@@ -88,7 +88,7 @@ export default function Importer({ volumes }: { volumes: { number: number; year:
           return { ...p.row!, pdf_path: path, full_text: text };
         }));
         const r = await importArticles(batch, skipDoi);
-        sum.added += r.added; sum.skipped += r.skipped;
+        sum.added += r.added; sum.skipped += r.skipped; sum.queued += r.queued;
         setProgress({ done: Math.min(i + 10, total), total });
       }
       setResult(sum);
@@ -175,6 +175,11 @@ export default function Importer({ volumes }: { volumes: { number: number; year:
               {result && (
                 <span className="text-sm text-accent" role="status">
                   {t("importDone", { n: result.added })}{result.skipped ? ` (${result.skipped} ${t("skipped")})` : ""} <Link href="/archives" className="ml-2 font-semibold underline">{t("viewArchive")}</Link>
+                  {result.queued > 0 && (
+                    <span className="mt-1 block text-slate-600">
+                      {t("importQueued", { count: result.queued })} <Link href="/admin/indexing" className="font-semibold text-brand-700 underline">{t("importQueuedLink")}</Link>
+                    </span>
+                  )}
                 </span>
               )}
               {error && <span className="text-sm text-red-400" role="alert">{error}</span>}

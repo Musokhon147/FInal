@@ -73,6 +73,7 @@ from pausing after a quiet week.
    - `supabase/migrations/20261121000000_doi_issn_indexing.sql` (DOI prefix and status, Crossref deposit log)
    - `supabase/migrations/20261121010000_scholar_readiness.sql` (Search Console code, PDF sizes for the Scholar check)
    - `supabase/migrations/20261125000000_zenodo_doi.sql` (DOI provider: Crossref or Zenodo)
+   - `supabase/migrations/20261205000000_zenodo_queue.sql` (the lock of the Zenodo DOI queue)
    - `supabase/migrations/20261203000000_google_sign_in.sql` (names and photos from "Continue with Google")
 3. **Environment variables**: in Vercel → Project → Settings → Environment Variables (or `.env.local` locally) set
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from Supabase → Project Settings → API,
@@ -155,6 +156,11 @@ Admin → **Indexing, DOI & ISSN** shows what is set up and what is left.
   is uploaded to Zenodo and gets a DOI on Zenodo's prefix (`10.5281/zenodo.N`), saved on the article; edits update the
   same record. Variables: `ZENODO_TOKEN` (Secret; scopes `deposit:write`, `deposit:actions`), optional `ZENODO_SANDBOX=1`
   (sandbox.zenodo.org, test DOIs) and `ZENODO_COMMUNITY`.
+  Bulk imports (Admin → Import) get their DOIs by themselves too: the new published articles with a PDF are put in
+  line and sent in the background, one at a time (a short lock on the journal row makes sure only one run sends at a
+  time, so Zenodo is never flooded and no article gets two records). Admin → Indexing shows how many are waiting and
+  refreshes itself; while it is open it also restarts a run that hit the five-minute limit. The "Get DOIs from Zenodo"
+  button and the daily job (when `CRON_SECRET` and the service key are set) use the same queue.
   A daily job (`/api/cron/crossref`, needs `CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY`) reads Crossref's results.
   Without a login, the page offers the deposit XML to upload by hand.
 

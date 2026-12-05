@@ -9,6 +9,7 @@ import type { AppRole, SubmissionStatus } from "@/lib/types";
 import { cleanI18nHtml } from "@/lib/sanitize";
 import { isDoi, isDoiPrefix, isIssn, normalizeDoi, normalizeIssn } from "@/lib/identifiers";
 import { afterPublish, crossrefConfigured, registerDois } from "@/lib/crossref";
+import { drainZenodoQueue, queueZenodo, zenodoInUse } from "@/lib/zenodo";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 async function staff() {
@@ -444,6 +445,12 @@ export type ImportRow = {
 };
 
 /** Adds articles to the archive, creating volumes and issues as needed. Called in small batches by the import page. */
+/**
+ * Adds a batch of past articles from the import sheet (the importer sends ten at a time).
+ * Articles go into published issues as published, into unpublished ones as waiting, as usual.
+ * When the journal gets its DOIs from Zenodo by itself, the new published articles with a PDF and
+ * no DOI are put in line and sent in the background, one at a time (lib/zenodo drainZenodoQueue).
+ */
 export async function importArticles(rows: ImportRow[], skipExistingDoi: boolean) {
   const { supabase } = await staff();
   if (rows.length > 50) throw new Error("Too many rows in one batch");
@@ -455,7 +462,8 @@ export async function importArticles(rows: ImportRow[], skipExistingDoi: boolean
     supabase.from("sections").select("id, title").eq("journal_id", jid),
   ]);
   const volumes = (vols ?? []) as { id: string; number: number; year: number }[];
-  const issueCache = new Map<string, string>();
+  const issueCache = new Map<string, { id: string; published: boolean }>();
+  const waiting: string[] = []; // new published articles with a PDF and no DOI
   let added = 0, skipped = 0;
 
   for (const r of rows) {
@@ -474,36 +482,45 @@ export async function importArticles(rows: ImportRow[], skipExistingDoi: boolean
     }
     // issue (published, dated as in the file)
     const ik = `${vol.id}/${r.issue}/${r.special}`;
-    let issueId = issueCache.get(ik);
-    if (!issueId) {
-      const { data: found } = await supabase.from("issues").select("id, is_special").eq("volume_id", vol.id).eq("number", r.issue);
-      const match = ((found ?? []) as { id: string; is_special: boolean }[]).find((i) => i.is_special === r.special);
-      if (match) issueId = match.id;
+    let issue = issueCache.get(ik);
+    if (!issue) {
+      const { data: found } = await supabase.from("issues").select("id, is_special, status").eq("volume_id", vol.id).eq("number", r.issue);
+      const match = ((found ?? []) as { id: string; is_special: boolean; status: string }[]).find((i) => i.is_special === r.special);
+      if (match) issue = { id: match.id, published: match.status === "published" };
       else {
         const { data, error } = await supabase.from("issues")
           .insert({ volume_id: vol.id, number: r.issue, is_special: r.special, status: "published", published_at: new Date(r.issue_date).toISOString() })
           .select("id").single();
         if (error) throw new Error(error.message);
-        issueId = data.id as string;
+        issue = { id: data.id as string, published: true };
       }
-      issueCache.set(ik, issueId!);
+      issueCache.set(ik, issue);
     }
     const section = r.section
       ? ((sections ?? []) as { id: string; title: Record<string, string> }[]).find((s) => Object.values(s.title ?? {}).some((t) => t.trim().toLowerCase() === r.section.trim().toLowerCase()))
       : undefined;
-    const { error } = await supabase.from("articles").insert({
-      journal_id: jid, issue_id: issueId, section_id: section?.id ?? null,
+    const doi = isDoi(normalizeDoi(r.doi)) ? normalizeDoi(r.doi) : null;
+    const { data: inserted, error } = await supabase.from("articles").insert({
+      journal_id: jid, issue_id: issue.id, section_id: section?.id ?? null,
       title: r.title.slice(0, 1000), title_i18n: Object.fromEntries(Object.entries({ ru: r.title_ru, en: r.title_en }).filter(([, v]) => v)),
       abstract: r.abstract, keywords: r.keywords.slice(0, 30), language: r.language || "uz",
-      authors: r.authors.slice(0, 40), first_page: r.first_page, last_page: r.last_page, doi: isDoi(normalizeDoi(r.doi)) ? normalizeDoi(r.doi) : null,
+      authors: r.authors.slice(0, 40), first_page: r.first_page, last_page: r.last_page, doi,
       pdf_path: r.pdf_path, full_text: r.full_text?.slice(0, 200_000) || null,
-      status: "published", published_at: new Date(r.issue_date).toISOString(),
-    });
+      // an unpublished issue: the article waits and is published (and gets its DOI) with the issue
+      status: issue.published ? "published" : "scheduled", published_at: new Date(r.issue_date).toISOString(),
+    }).select("id").single();
     if (error) throw new Error(error.message);
+    if (issue.published && r.pdf_path && !doi) waiting.push(inserted.id as string);
     added++;
   }
+  // DOIs from Zenodo, in the background: put them in line and start a run (one at a time across the site)
+  let queued = 0;
+  if (waiting.length && (await zenodoInUse(supabase)).auto) {
+    queued = await queueZenodo(supabase, waiting);
+    if (queued) after(() => drainZenodoQueue(createAdminClient() ?? supabase).then(() => undefined, () => undefined));
+  }
   done();
-  return { added, skipped };
+  return { added, skipped, queued };
 }
 
 /* ---------- issue details: title, conference, cover, whole-issue PDF ---------- */

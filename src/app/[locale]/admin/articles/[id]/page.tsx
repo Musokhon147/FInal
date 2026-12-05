@@ -61,7 +61,7 @@ export default async function EditArticle({ params }: PageProps<"/[locale]/admin
               {a.doi && !isDoi(a.doi) ? <span className="text-red-400">{t("ix.badDoi")}</span>
                 : a.doi_status === "registered" ? <span className="text-accent">✓ {t("ix.st_registered")}</span>
                 : a.doi_status === "failed" ? <span className="text-red-400">{t("ix.st_failed")}: {a.doi_message}</span>
-                : a.doi_status === "queued" ? t("ix.st_queued") : t("ix.doiInputHint")}
+                : a.doi_status === "queued" ? (a.doi ? t("ix.st_queued") : t("ix.st_zqueued")) : t("ix.doiInputHint")}
             </span>
           </label>
           <label><span className="label">Sort order</span><input name="sort_order" type="number" defaultValue={a.sort_order} className="input" /></label>

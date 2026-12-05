@@ -570,7 +570,9 @@
     "sendTest": "Send me a test email",
     "testSent": "Test email sent to {to}",
     "testFailed": "Not sent: {error}",
-    "testOff": "Email sending is not connected yet."
+    "testOff": "Email sending is not connected yet.",
+    "importQueued": "{count, plural, one {# article gets} other {# articles get}} a DOI from Zenodo in the background, a few seconds each.",
+    "importQueuedLink": "Follow it in Indexing, DOI & ISSN"
   },
   "pt": {
     "journal": "Scientific journal",
@@ -839,7 +841,11 @@
     "zErr_not-configured": "Zenodo is not connected yet (step 2).",
     "zErr_nothing-ready": "Nothing to send: articles need a PDF and no DOI yet.",
     "zErr_not-zenodo": "Choose Zenodo in Settings first.",
-    "st_noPdf": "Needs a PDF first"
+    "st_noPdf": "Needs a PDF first",
+    "st_zqueued": "In line for a Zenodo DOI",
+    "zQueue": "{count, plural, one {# article is} other {# articles are}} in line for a DOI from Zenodo. They are sent in the background, a few seconds each; this page updates by itself.",
+    "zBusy": "They are already being sent in the background; this page updates by itself.",
+    "zLeft": "{count, plural, one {# more is} other {# more are}} still in line and will follow in the background."
   },
   "account": {
     "title": "Account settings",

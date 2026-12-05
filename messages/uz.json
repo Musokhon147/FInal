@@ -570,7 +570,9 @@
     "sendTest": "Menga sinov xatini yuborish",
     "testSent": "Sinov xati yuborildi: {to}",
     "testFailed": "Yuborilmadi: {error}",
-    "testOff": "Xat yuborish hali ulanmagan."
+    "testOff": "Xat yuborish hali ulanmagan.",
+    "importQueued": "{count} ta maqola Zenodo’dan DOI’ni orqa fonda oladi, har biri bir necha soniyada.",
+    "importQueuedLink": "«Indekslash, DOI va ISSN» sahifasida kuzating"
   },
   "pt": {
     "journal": "Ilmiy jurnal",
@@ -839,7 +841,11 @@
     "zErr_not-configured": "Zenodo hali ulanmagan (2-qadam).",
     "zErr_nothing-ready": "Yuboradigan narsa yo‘q: maqolada PDF bo‘lishi va hali DOI bo‘lmasligi kerak.",
     "zErr_not-zenodo": "Avval Sozlamalarda Zenodo’ni tanlang.",
-    "st_noPdf": "Avval PDF kerak"
+    "st_noPdf": "Avval PDF kerak",
+    "st_zqueued": "Zenodo DOI navbatida",
+    "zQueue": "{count} ta maqola Zenodo’dan DOI olish navbatida. Ular orqa fonda birin-ketin yuboriladi, har biriga bir necha soniya; bu sahifa o‘zi yangilanadi.",
+    "zBusy": "Ular allaqachon orqa fonda yuborilmoqda; bu sahifa o‘zi yangilanadi.",
+    "zLeft": "Yana {count} ta maqola navbatda; ular orqa fonda yuboriladi."
   },
   "account": {
     "title": "Hisob sozlamalari",
